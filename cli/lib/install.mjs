@@ -11,13 +11,13 @@ export const CORE = 'slop-ai-indo'
 export const VERSION = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8')).version
 
 export const DESIGN_PRESETS = [
-  { value: 'enterprise', label: 'Enterprise SaaS (Rekomendasi Umum)', hint: 'Kanvas terang, radius 4-6px, presisi ala Linear / n8n' },
-  { value: 'dark-modern', label: 'Dark Modern', hint: 'Kanvas gelap matte obsidian, monokrom presisi ala Vercel / Supabase' },
-  { value: 'fintech', label: 'Fintech & Dashboard Finansial', hint: 'Keamanan finansial, angka tabular, presisi ala Stripe / Mercury / Wise' },
-  { value: 'devtools', label: 'Developer Tooling & Docs', hint: 'Dokumentasi teknis, syntax split-panel ala Tailwind / Cloudflare' },
-  { value: 'minimal-monochrome', label: 'Minimalist Monochrome', hint: 'Monokrom hitam-putih murni, kontras tinggi ala Raycast / Teenage Eng' },
-  { value: 'editorial', label: 'Editorial & Content', hint: 'Warm canvas, serif typography ala Substack / Stripe Press' },
-  { value: 'utilitarian', label: 'Utilitarian & Dense Data', hint: 'High-density grid, border tegas, tabular data ala Grafana' },
+  { value: 'saas-n8n', label: 'SaaS & Workflow (ala n8n / Linear)', hint: 'Kanvas terang, radius 4-6px, presisi untuk aplikasi B2B & SaaS' },
+  { value: 'dark-saas-vercel', label: 'Dark SaaS & AI Console (ala Vercel / Supabase)', hint: 'Kanvas gelap matte obsidian, monokrom presisi tanpa neon' },
+  { value: 'ecommerce-fintech', label: 'E-Commerce & Fintech (ala Stripe / Wise)', hint: 'Checkout, pembayaran, angka tabular, badge transaksi tegas' },
+  { value: 'dokumentasi-api', label: 'Dokumentasi & API Portal (ala Tailwind Docs)', hint: 'Navigasi tiga kolom, blok kode presisi, search & shortcut' },
+  { value: 'portofolio-minimalis', label: 'Portofolio & Tool Minimalis (ala Raycast)', hint: 'Monokrom hitam-putih murni, kontras tinggi, zero-gimmick' },
+  { value: 'blog-artikel', label: 'Blog, Newsletter & Media (ala Substack)', hint: 'Kanvas hangat, tipografi serif nyaman dibaca panjang' },
+  { value: 'dashboard-monitoring', label: 'Dashboard Monitoring & Analitik (ala Grafana)', hint: 'Grid data padat, border tegas, status metrik real-time' },
   { value: 'default', label: 'Bawaan (Default)', hint: 'Gunakan standar DESIGN.md asli slop-ai-indo' },
 ]
 
@@ -363,7 +363,7 @@ function writeBlock(entry, block) {
   fs.writeFileSync(entry, body + eol)
 }
 
-export function updatePointers({ targets, skills, designPreset = 'enterprise' } = {}) {
+export function updatePointers({ targets, skills, designPreset = 'saas-n8n' } = {}) {
   const entries = new Set()
   for (const t of targets) {
     if (fs.existsSync(path.join(t.path, CORE))) for (const a of t.agents) entries.add(a.entry)

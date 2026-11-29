@@ -168,13 +168,13 @@ async function main() {
   })
   if (isCancel(location)) stop('Pemasangan dibatalkan.')
 
-  let chosenPreset = 'enterprise'
+  let chosenPreset = 'saas-n8n'
   if (location === 'project') {
     log.step('Pilih Preset Desain (DESIGN.md)')
     const preset = await select({
       message: 'Pilih arah visual dan standar estetika untuk proyek ini:',
       options: DESIGN_PRESETS,
-      initialValue: 'enterprise',
+      initialValue: 'saas-n8n',
     })
     if (isCancel(preset)) stop('Pemasangan dibatalkan.')
     chosenPreset = preset
