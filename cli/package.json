@@ -43,8 +43,10 @@
   ],
   "scripts": {
     "test": "node scripts/smoke-test.mjs && node scripts/test-linter.mjs && node scripts/test-mcp.mjs && node scripts/test-hook.mjs",
+    "sync-version": "node scripts/sync-version.mjs",
     "sync-skills": "node scripts/sync-skills.mjs",
-    "prepublishOnly": "npm run sync-skills",
+    "version": "npm run sync-version",
+    "prepublishOnly": "npm run sync-version && npm run sync-skills",
     "test:linter": "node scripts/test-linter.mjs",
     "test:mcp": "node scripts/test-mcp.mjs",
     "test:hook": "node scripts/test-hook.mjs"

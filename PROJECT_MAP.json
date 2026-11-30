@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-11-30T06:37:03.472Z",
+  "generated_at": "2026-11-30T08:18:44.120Z",
   "project_name": "slop-ai-indo",
   "stats": {
-    "total_files": 180,
+    "total_files": 187,
     "total_directories": 61
   },
   "files": [
@@ -84,10 +84,14 @@
     "cli/presets/default.md",
     "cli/presets/dokumentasi-api.md",
     "cli/presets/ecommerce.md",
+    "cli/presets/flutter_mobile_one.md",
     "cli/presets/saas-n8n.md",
+    "cli/presets/sap.md",
+    "cli/presets/sopify.md",
     "cli/scripts/smoke-test.mjs",
     "cli/scripts/smoke-worker.mjs",
     "cli/scripts/sync-skills.mjs",
+    "cli/scripts/sync-version.mjs",
     "cli/scripts/test-hook.mjs",
     "cli/scripts/test-linter.mjs",
     "cli/scripts/test-mcp.mjs",
@@ -139,7 +143,10 @@
     "presets/default.md",
     "presets/dokumentasi-api.md",
     "presets/ecommerce.md",
+    "presets/flutter_mobile_one.md",
     "presets/saas-n8n.md",
+    "presets/sap.md",
+    "presets/sopify.md",
     "rules/slop-ai-indo.md",
     "rules/slop-ai-indo.mdc",
     "scripts/bump-version.mjs",
