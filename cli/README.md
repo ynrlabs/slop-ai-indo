@@ -223,14 +223,12 @@ Saat memasang ke dalam proyek (`npx slop-ai-indo`), Anda dapat memilih preset es
 
 | Preset | Karakter Visual & Arah Desain | Rekomendasi Kasus Penggunaan |
 |--------|-------------------------------|------------------------------|
-| **SaaS & Workflow** *(saas-n8n)* | Kanvas terang bersih, sudut 4px - 6px, border hairline, hierarki elegan ala Linear, n8n, Stripe, Notion. | Rekomendasi umum untuk aplikasi web B2B, SaaS, CRM, dashboard operasional, portal enterprise. |
-| **Dark SaaS & AI Console** *(dark-saas-vercel)* | Kanvas matte zinc/obsidian `#09090b`, sudut 6px - 8px, hairline border, tanpa pendaran neon ala Vercel, Supabase, Raycast. | Cloud console, platform developer, AI tooling modern, produk bertema dark mode default. |
-| **E-Commerce & Fintech** *(ecommerce-fintech)* | Kanvas slate kokoh, angka tabular (`tabular-nums`), field nominal terstruktur, badge status audit perbankan ala Stripe, Wise, Mercury, Brex. | Gateway pembayaran, checkout e-commerce, dashboard investasi, akuntansi, aplikasi perbankan. |
-| **Dokumentasi & API Portal** *(dokumentasi-api)* | Tata letak three-pane, kontainer kode presisi dengan tombol salin, badge shortcut keyboard (`<kbd>`), callout teknis ala Tailwind Docs, Cloudflare, Prisma. | Portal dokumentasi API, library open-source, knowledge base teknis, CLI reference. |
-| **Portofolio & Tool Minimalis** *(portofolio-minimalis)* | Monokromatik hitam-putih murni, rasio kontras maksimal, garis tegas 1px - 2px solid, zero drop-shadow ala Raycast, Basecamp, Teenage Engineering. | Utility tools, antarmuka minimalis radikal, portfolio desain, brutalism arsitektural. |
-| **Blog, Newsletter & Media** *(blog-artikel)* | Kanvas hangat (warm off-white), tipografi serif anggun, panjang baris terukur 65ch - 75ch ala Substack, Stripe Press, ReadCV. | Blog, newsletter, publikasi artikel panjang, platform media dan konten berbasis tulisan. |
-| **Dashboard Monitoring & Analitik** *(dashboard-monitoring)* | Rasio data-ke-tinta tinggi, grid padat tanpa ruang mubazir, border penyekat tegas, status data semantik ala Grafana, Datadog, Retool. | Monitoring server, dashboard analitik teknis, visualisasi metrik real-time, industrial SCADA/IoT. |
-| **Bawaan** *(default)* | Standar dasar human-crafted asli slop-ai-indo. | Proyek umum yang ingin menyesuaikan arah gaya secara mandiri dari awal. |
+| **SaaS & Workflow** *(saas-n8n)* | Kanvas terang bersih, sudut 3px - 6px, border hairline, hierarki padat ala n8n, Linear, Stripe, Notion. | Rekomendasi umum untuk aplikasi web B2B, SaaS, CRM, dashboard operasional, kanvas workflow. |
+| **Dark SaaS & AI Console** *(dark-saas-vercel)* | Kanvas gelap matte, struktur dari border hairline, monokrom bersih, satu aksen tajam ala Vercel, Supabase, Raycast. | Cloud console, platform developer, AI tooling modern, produk bertema dark mode default. |
+| **E-Commerce & Storefront** *(ecommerce)* | Foto produk sebagai fokus utama, kanvas bersih, harga jelas (`tabular-nums`), jalur checkout pendek ala Shopify Dawn, Everlane, Stripe Checkout. | Toko online, katalog produk, halaman detail produk, keranjang belanja, dan alur checkout. |
+| **Dokumentasi & API Portal** *(dokumentasi-api)* | Tata letak three-pane, blok kode presisi, navigasi selalu terlihat, nol dekorasi berlebih ala Tailwind Docs, Cloudflare, Prisma. | Portal dokumentasi API, library open-source, knowledge base teknis, CLI reference. |
+| **Blog, Newsletter & Media** *(blog-artikel)* | Kanvas krem hangat, tipografi serif kelas atas, ruang kosong lapang ala Substack, Stripe Press, ReadCV. | Blog, newsletter, majalah digital, publikasi esai/artikel panjang, situs penerbit. |
+| **Bawaan** *(default)* | Standar dasar Human-Crafted asli slop-ai-indo. | Proyek umum yang ingin menyesuaikan arah gaya secara mandiri dari awal. |
 
 ## Mode Penggunaan (Usage Modes)
 

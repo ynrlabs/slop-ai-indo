@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-11-29T14:45:37.648Z",
+  "generated_at": "2026-11-30T06:37:03.472Z",
   "project_name": "slop-ai-indo",
   "stats": {
-    "total_files": 184,
+    "total_files": 180,
     "total_directories": 61
   },
   "files": [
@@ -81,11 +81,9 @@
     "cli/package.json",
     "cli/presets/blog-artikel.md",
     "cli/presets/dark-saas-vercel.md",
-    "cli/presets/dashboard-monitoring.md",
     "cli/presets/default.md",
     "cli/presets/dokumentasi-api.md",
-    "cli/presets/ecommerce-fintech.md",
-    "cli/presets/portofolio-minimalis.md",
+    "cli/presets/ecommerce.md",
     "cli/presets/saas-n8n.md",
     "cli/scripts/smoke-test.mjs",
     "cli/scripts/smoke-worker.mjs",
@@ -138,11 +136,9 @@
     "plugin.json",
     "presets/blog-artikel.md",
     "presets/dark-saas-vercel.md",
-    "presets/dashboard-monitoring.md",
     "presets/default.md",
     "presets/dokumentasi-api.md",
-    "presets/ecommerce-fintech.md",
-    "presets/portofolio-minimalis.md",
+    "presets/ecommerce.md",
     "presets/saas-n8n.md",
     "rules/slop-ai-indo.md",
     "rules/slop-ai-indo.mdc",

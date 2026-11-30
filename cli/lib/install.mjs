@@ -11,14 +11,12 @@ export const CORE = 'slop-ai-indo'
 export const VERSION = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8')).version
 
 export const DESIGN_PRESETS = [
-  { value: 'saas-n8n', label: 'SaaS & Workflow (ala n8n / Linear)', hint: 'Kanvas terang, radius 4-6px, presisi untuk aplikasi B2B & SaaS' },
-  { value: 'dark-saas-vercel', label: 'Dark SaaS & AI Console (ala Vercel / Supabase)', hint: 'Kanvas gelap matte obsidian, monokrom presisi tanpa neon' },
-  { value: 'ecommerce-fintech', label: 'E-Commerce & Fintech (ala Stripe / Wise)', hint: 'Checkout, pembayaran, angka tabular, badge transaksi tegas' },
-  { value: 'dokumentasi-api', label: 'Dokumentasi & API Portal (ala Tailwind Docs)', hint: 'Navigasi tiga kolom, blok kode presisi, search & shortcut' },
-  { value: 'portofolio-minimalis', label: 'Portofolio & Tool Minimalis (ala Raycast)', hint: 'Monokrom hitam-putih murni, kontras tinggi, zero-gimmick' },
-  { value: 'blog-artikel', label: 'Blog, Newsletter & Media (ala Substack)', hint: 'Kanvas hangat, tipografi serif nyaman dibaca panjang' },
-  { value: 'dashboard-monitoring', label: 'Dashboard Monitoring & Analitik (ala Grafana)', hint: 'Grid data padat, border tegas, status metrik real-time' },
-  { value: 'default', label: 'Bawaan (Default)', hint: 'Gunakan standar DESIGN.md asli slop-ai-indo' },
+  { value: 'saas-n8n', label: 'SaaS & Workflow (ala n8n / Linear)', hint: 'Kanvas terang, sudut presisi 3-6px, aplikasi SaaS & workflow' },
+  { value: 'dark-saas-vercel', label: 'Dark SaaS & AI Console (ala Vercel / Supabase)', hint: 'Kanvas gelap matte, border hairline, monokrom presisi tanpa neon' },
+  { value: 'ecommerce', label: 'E-Commerce & Storefront (ala Shopify / Stripe)', hint: 'Katalog produk, harga jelas, keranjang, dan jalur checkout pendek' },
+  { value: 'dokumentasi-api', label: 'Dokumentasi & API Portal (ala Tailwind Docs)', hint: 'Tiga kolom, blok kode presisi, navigasi selalu terlihat' },
+  { value: 'blog-artikel', label: 'Blog, Newsletter & Media (ala Substack)', hint: 'Kanvas krem hangat, tipografi serif nyaman dibaca panjang' },
+  { value: 'default', label: 'Bawaan (Default)', hint: 'Standar DESIGN.md Human-Crafted asli slop-ai-indo' },
 ]
 
 /**
