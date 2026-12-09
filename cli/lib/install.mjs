@@ -19,6 +19,8 @@ export const DESIGN_PRESETS = [
   { value: 'rekrutmencpns', label: 'EdTech & Tryout CPNS (ala rekrutmencpns.id)', hint: 'Kanvas terang biru sipil, kartu pastel lembut, preview CAT & tabel ambang batas' },
   { value: 'sap', label: 'Enterprise Frame (ala SAP)', hint: 'Application frame putih bersih, dua abu-abu & aksen biru #0057d2' },
   { value: 'flutter_mobile_one', label: 'Flutter Mobile App (EdTech / Aplikasi)', hint: 'Antarmuka mobile ramah, fokus konten, light & dark mode' },
+  { value: 'flutter_pos', label: 'Flutter POS & UMKM (ala BukuWarung)', hint: 'Header biru operasional, grid utilitas 3x2, list kasir & stok' },
+  { value: 'flutter_fintech', label: 'Flutter Fintech & Banking (ala blu BCA)', hint: 'Header cyan switcher, kartu saldo sensor privasi, QRIS & transfer' },
   { value: 'dokumentasi-api', label: 'Dokumentasi & API Portal (ala Tailwind Docs)', hint: 'Tiga kolom, blok kode presisi, navigasi selalu terlihat' },
   { value: 'blog-artikel', label: 'Blog, Newsletter & Media (ala Substack)', hint: 'Kanvas krem hangat, tipografi serif nyaman dibaca panjang' },
   { value: 'default', label: 'Bawaan (Default)', hint: 'Standar DESIGN.md Human-Crafted asli slop-ai-indo' },
