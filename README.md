@@ -424,7 +424,7 @@ Bagi proyek yang ingin menjalankan generator tanpa ketergantungan NPM, skrip man
 
 ## Peta Jalan (Roadmap)
 
-**v1.5.0** adalah rilis saat ini. Riwayat setiap rilis dan rencana fitur selanjutnya tercantum lengkap di [ROADMAP.md](ROADMAP.md).
+**v1.6.0** adalah rilis saat ini. Riwayat setiap rilis dan rencana fitur selanjutnya tercantum lengkap di [ROADMAP.md](ROADMAP.md).
 
 ## FAQ (Pertanyaan yang Sering Diajukan)
 
