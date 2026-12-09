@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-11-30T08:28:59.397Z",
+  "generated_at": "2026-12-09T04:47:35.247Z",
   "project_name": "slop-ai-indo",
   "stats": {
-    "total_files": 187,
+    "total_files": 191,
     "total_directories": 61
   },
   "files": [
@@ -85,6 +85,8 @@
     "cli/presets/dokumentasi-api.md",
     "cli/presets/ecommerce.md",
     "cli/presets/flutter_mobile_one.md",
+    "cli/presets/raycast.md",
+    "cli/presets/rekrutmencpns.md",
     "cli/presets/saas-n8n.md",
     "cli/presets/sap.md",
     "cli/presets/sopify.md",
@@ -144,6 +146,8 @@
     "presets/dokumentasi-api.md",
     "presets/ecommerce.md",
     "presets/flutter_mobile_one.md",
+    "presets/raycast.md",
+    "presets/rekrutmencpns.md",
     "presets/saas-n8n.md",
     "presets/sap.md",
     "presets/sopify.md",

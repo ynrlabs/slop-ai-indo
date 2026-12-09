@@ -8,6 +8,8 @@ import {
   skillSourceDir,
   resolveTargets,
   detectAgents,
+  detectAgentDirs,
+  detectExistingOtherSkills,
   detectConflicts,
   detectDuplicateReads,
   installSkills,
@@ -248,6 +250,50 @@ fs.rmSync(clean, { recursive: true, force: true })
 
 // Setiap baris plugin door harus memiliki nama dan perintah pembaruan.
 check('K setiap plugin door memiliki id label dan perintah', PLUGIN_DOORS.filter((d) => !d.id || !d.label || !d.update).map((d) => d.id), [])
+
+// L: Antisipasi proyek yang sudah memiliki .agent/ atau .agents/ serta skill & DESIGN.md bawaan.
+const mergeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slop-ai-indo-merge-'))
+const prevCwd = process.cwd()
+process.chdir(mergeDir)
+
+// Kasus 1: Proyek sudah punya .agents/skills/writing-laravel-rust-apps, AGENTS.md, dan DESIGN.md kustom.
+fs.mkdirSync(path.join(mergeDir, '.agents', 'skills', 'writing-laravel-rust-apps'), { recursive: true })
+fs.writeFileSync(path.join(mergeDir, '.agents', 'skills', 'writing-laravel-rust-apps', 'SKILL.md'), '# Laravel Rust\n')
+fs.writeFileSync(path.join(mergeDir, 'AGENTS.md'), '# Project Rules\ncargo test\n')
+fs.writeFileSync(path.join(mergeDir, 'DESIGN.md'), '# Custom Project Design\n')
+
+const sharedTargets = resolveTargets('project', ['antigravity'])
+check('L detectAgentDirs mendeteksi .agents', detectAgentDirs('project'), { hasModern: true, hasLegacy: false })
+check('L detectExistingOtherSkills menemukan skill bawaan', detectExistingOtherSkills(sharedTargets), ['writing-laravel-rust-apps'])
+installSkills({ skills, targets: sharedTargets, overwrite: true })
+updatePointers({ targets: sharedTargets, skills, overwriteDesign: false })
+check('L skill bawaan tidak terhapus saat merge', fs.existsSync(path.join(mergeDir, '.agents', 'skills', 'writing-laravel-rust-apps', 'SKILL.md')), true)
+check('L DESIGN.md bawaan tidak tertimpa saat overwriteDesign=false', fs.readFileSync(path.join(mergeDir, 'DESIGN.md'), 'utf8'), '# Custom Project Design\n')
+const agentsMd = fs.readFileSync(path.join(mergeDir, 'AGENTS.md'), 'utf8')
+check('L AGENTS.md mempertahankan aturan bawaan di luar marker', agentsMd.includes('cargo test'), true)
+check('L AGENTS.md menambahkan blok marker antislop', agentsMd.includes('<!-- antislop:start -->') && agentsMd.includes('<!-- antislop:end -->'), true)
+
+// updateAll tidak menimpa DESIGN.md kustom.
+updateAll({ locations: ['project'] })
+check('L updateAll mempertahankan DESIGN.md kustom', fs.readFileSync(path.join(mergeDir, 'DESIGN.md'), 'utf8'), '# Custom Project Design\n')
+
+// Kasus 2: Proyek hanya punya .agent/ (legacy singular).
+const legacyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slop-ai-indo-legacy-'))
+process.chdir(legacyDir)
+fs.mkdirSync(path.join(legacyDir, '.agent', 'skills', 'inertia-frontend'), { recursive: true })
+fs.writeFileSync(path.join(legacyDir, '.agent', 'skills', 'inertia-frontend', 'SKILL.md'), '# Inertia\n')
+check('L detectAgentDirs mendeteksi .agent legacy', detectAgentDirs('project'), { hasModern: false, hasLegacy: true })
+check('L detectAgents mempra-pilih antigravity untuk .agent legacy', detectAgents('project').includes('antigravity'), true)
+const legacyTargets = resolveTargets('project', ['antigravity'], { preferLegacyAgentDir: true })
+check('L resolveTargets preferLegacyAgentDir mengarah ke .agent/skills', legacyTargets[0].path, path.join(legacyDir, '.agent', 'skills'))
+installSkills({ skills, targets: legacyTargets, overwrite: true })
+check('L skill bawaan .agent tetap aman setelah merge', fs.existsSync(path.join(legacyDir, '.agent', 'skills', 'inertia-frontend', 'SKILL.md')), true)
+const legacyUpd = updateAll({ locations: ['project'] })
+check('L updateAll juga memperbarui .agent/skills legacy', legacyUpd.results.some((r) => r.path === path.join(legacyDir, '.agent', 'skills')), true)
+
+process.chdir(prevCwd)
+fs.rmSync(mergeDir, { recursive: true, force: true })
+fs.rmSync(legacyDir, { recursive: true, force: true })
 
 if (failures.length > 0) {
   console.error(`\n${failures.length} pemeriksaan gagal: ${failures.join(', ')}`)

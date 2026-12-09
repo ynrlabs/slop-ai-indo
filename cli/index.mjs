@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -12,6 +13,8 @@ import {
   skillSourceDir,
   resolveTargets,
   detectAgents,
+  detectAgentDirs,
+  detectExistingOtherSkills,
   detectConflicts,
   detectDuplicateReads,
   detectPluginDoors,
@@ -169,15 +172,27 @@ async function main() {
   if (isCancel(location)) stop('Pemasangan dibatalkan.')
 
   let chosenPreset = 'saas-n8n'
+  let overwriteDesign = true
   if (location === 'project') {
     log.step('Pilih Preset Desain (DESIGN.md)')
+    const hasExistingDesign = fs.existsSync(path.join(process.cwd(), 'DESIGN.md'))
+    const presetOptions = hasExistingDesign
+      ? [
+          { value: '__keep__', label: 'Pertahankan DESIGN.md yang sudah ada (Rekomendasi)', hint: 'tidak menimpa aturan desain bawaan proyek' },
+          ...DESIGN_PRESETS,
+        ]
+      : DESIGN_PRESETS
     const preset = await select({
       message: 'Pilih arah visual dan standar estetika untuk proyek ini:',
-      options: DESIGN_PRESETS,
-      initialValue: 'saas-n8n',
+      options: presetOptions,
+      initialValue: hasExistingDesign ? '__keep__' : 'saas-n8n',
     })
     if (isCancel(preset)) stop('Pemasangan dibatalkan.')
-    chosenPreset = preset
+    if (preset === '__keep__') {
+      overwriteDesign = false
+    } else {
+      chosenPreset = preset
+    }
   }
 
   log.step('Pilih Agen Coding')
@@ -194,11 +209,35 @@ async function main() {
   })
   if (isCancel(chosen)) stop('Pemasangan dibatalkan.')
 
-  const targets = resolveTargets(location, chosen)
+  let preferLegacyAgentDir = false
+  if (location === 'project') {
+    const { hasModern, hasLegacy } = detectAgentDirs(location)
+    const usesSharedDir = AGENTS.some((a) => chosen.includes(a.id) && a.dir === '.agents/skills')
+    if (usesSharedDir && hasModern && hasLegacy) {
+      log.info('Terdeteksi .agents/ dan .agent/; memprioritaskan standar bersama .agents/skills.')
+    } else if (usesSharedDir && hasLegacy && !hasModern) {
+      const dirChoice = await select({
+        message: 'Terdeteksi folder .agent/ (format lama) di proyek ini. Di mana skill bersama harus dipasang?',
+        options: [
+          { value: 'modern', label: 'Gunakan .agents/skills (Rekomendasi)', hint: 'standar bersama modern (Antigravity, Codex, Copilot)' },
+          { value: 'legacy', label: 'Gabungkan ke .agent/skills yang sudah ada', hint: 'pertahankan struktur .agent/ bawaan proyek' },
+        ],
+      })
+      if (isCancel(dirChoice)) stop('Pemasangan dibatalkan.')
+      preferLegacyAgentDir = dirChoice === 'legacy'
+    }
+  }
+
+  const targets = resolveTargets(location, chosen, { preferLegacyAgentDir })
   await log.message(
     'Memasang ke folder:\n' + targets.map((t) => '  ' + t.path).join('\n'),
     { symbol: pc.cyan('│') }
   )
+
+  const otherSkills = detectExistingOtherSkills(targets)
+  if (otherSkills.length > 0) {
+    log.info(`Skill bawaan proyek ditemukan (${otherSkills.join(', ')}) — akan dipertahankan (mode merge).`)
+  }
 
   const conflicts = detectConflicts({ skills, targets })
   let overwrite = false
@@ -227,7 +266,7 @@ async function main() {
   const spin = spinner()
   spin.start('Menyalin berkas skill...')
   const written = installSkills({ skills, targets, overwrite })
-  const pointers = location === 'project' ? updatePointers({ targets, skills, designPreset: chosenPreset }) : []
+  const pointers = location === 'project' ? updatePointers({ targets, skills, designPreset: chosenPreset, overwriteDesign }) : []
   let mapResult = null
   if (location === 'project') {
     try {

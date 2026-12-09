@@ -13,8 +13,10 @@ export const VERSION = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'pa
 export const DESIGN_PRESETS = [
   { value: 'saas-n8n', label: 'SaaS & Workflow (ala n8n / Linear)', hint: 'Kanvas terang, sudut presisi 3-6px, aplikasi SaaS & workflow' },
   { value: 'dark-saas-vercel', label: 'Dark SaaS & AI Console (ala Vercel / Supabase)', hint: 'Kanvas gelap matte, border hairline, monokrom presisi tanpa neon' },
+  { value: 'raycast', label: 'Developer Tool & Dark Craft (ala Raycast)', hint: 'Kanvas obsidian pekat, kartu bento top-highlight, command palette & aksen crimson' },
   { value: 'ecommerce', label: 'E-Commerce & Storefront (ala Shopify / Stripe)', hint: 'Katalog produk, harga jelas, keranjang, dan jalur checkout pendek' },
   { value: 'sopify', label: 'Commerce Platform & Landing (ala Shopify)', hint: 'Hero gelap sinematik + halaman transaksional cream-mint' },
+  { value: 'rekrutmencpns', label: 'EdTech & Tryout CPNS (ala rekrutmencpns.id)', hint: 'Kanvas terang biru sipil, kartu pastel lembut, preview CAT & tabel ambang batas' },
   { value: 'sap', label: 'Enterprise Frame (ala SAP)', hint: 'Application frame putih bersih, dua abu-abu & aksen biru #0057d2' },
   { value: 'flutter_mobile_one', label: 'Flutter Mobile App (EdTech / Aplikasi)', hint: 'Antarmuka mobile ramah, fokus konten, light & dark mode' },
   { value: 'dokumentasi-api', label: 'Dokumentasi & API Portal (ala Tailwind Docs)', hint: 'Tiga kolom, blok kode presisi, navigasi selalu terlihat' },
@@ -76,17 +78,31 @@ function resolveBase(location) {
 }
 
 // Beberapa agen menyimpan skill global di luar ~/<dir>, seperti ~/.config milik OpenCode.
-function skillPath(agent, location) {
-  const dir = location === 'global' ? (agent.globalDir ?? agent.dir) : agent.dir
+function skillPath(agent, location, { preferLegacyAgentDir = false } = {}) {
+  let dir = location === 'global' ? (agent.globalDir ?? agent.dir) : agent.dir
+  if (location === 'project' && preferLegacyAgentDir && dir === '.agents/skills') {
+    dir = '.agent/skills'
+  }
   return path.join(resolveBase(location), dir)
+}
+
+export function detectAgentDirs(location = 'project') {
+  if (location !== 'project') {
+    return { hasModern: false, hasLegacy: false }
+  }
+  const base = resolveBase(location)
+  return {
+    hasModern: fs.existsSync(path.join(base, '.agents')),
+    hasLegacy: fs.existsSync(path.join(base, '.agent')),
+  }
 }
 
 // Agen yang berbagi folder memakai target yang sama, sehingga skill hanya disalin satu kali
 // dan jumlah konflik sesuai dengan folder di disk, bukan jumlah agen yang dipilih.
-export function resolveTargets(location, selected = AGENTS.map((a) => a.id)) {
+export function resolveTargets(location, selected = AGENTS.map((a) => a.id), options = {}) {
   const byPath = new Map()
   for (const agent of AGENTS.filter((a) => selected.includes(a.id))) {
-    const target = skillPath(agent, location)
+    const target = skillPath(agent, location, options)
     const found = byPath.get(target)
     if (found) found.agents.push(agent)
     else byPath.set(target, { agents: [agent], path: target, exists: fs.existsSync(target) })
@@ -114,7 +130,22 @@ export function detectDuplicateReads({ targets, location }) {
 // Agen yang foldernya sudah ada di disk, digunakan untuk pra-pilihan pada picker.
 // Folder yang belum ada bukan berarti agen tidak terpasang, pengguna tetap bisa memilihnya.
 export function detectAgents(location) {
-  return AGENTS.filter((a) => fs.existsSync(path.dirname(skillPath(a, location)))).map((a) => a.id)
+  const { hasLegacy } = detectAgentDirs(location)
+  return AGENTS.filter(
+    (a) => fs.existsSync(path.dirname(skillPath(a, location))) || (hasLegacy && a.dir === '.agents/skills')
+  ).map((a) => a.id)
+}
+
+export function detectExistingOtherSkills(targets) {
+  const others = new Set()
+  for (const t of targets) {
+    for (const dir of listDirs(t.path)) {
+      if (dir !== CORE && !dir.startsWith(`${CORE}-`)) {
+        others.add(dir)
+      }
+    }
+  }
+  return [...others].sort()
 }
 
 // Plugin door menyimpan salinan sendiri di bawah jalur vendor.
@@ -217,7 +248,7 @@ export function detectConflicts({ skills, targets }) {
   for (const t of targets) {
     for (const skill of skills) {
       if (fs.existsSync(path.join(t.path, skill))) {
-        conflicts.push({ skill, agent: t.agent, path: path.join(t.path, skill) })
+        conflicts.push({ skill, agents: t.agents.map((a) => a.id), path: path.join(t.path, skill) })
       }
     }
   }
@@ -364,7 +395,7 @@ function writeBlock(entry, block) {
   fs.writeFileSync(entry, body + eol)
 }
 
-export function updatePointers({ targets, skills, designPreset = 'saas-n8n' } = {}) {
+export function updatePointers({ targets, skills, designPreset = 'saas-n8n', overwriteDesign = true } = {}) {
   const entries = new Set()
   for (const t of targets) {
     if (fs.existsSync(path.join(t.path, CORE))) for (const a of t.agents) entries.add(a.entry)
@@ -381,8 +412,9 @@ export function updatePointers({ targets, skills, designPreset = 'saas-n8n' } = 
   else if (fs.existsSync(repoPreset)) sourceDesign = repoPreset
   else if (fs.existsSync(bundledDesign)) sourceDesign = bundledDesign
 
-  if (sourceDesign) {
-    fs.copyFileSync(sourceDesign, path.join(process.cwd(), 'DESIGN.md'))
+  const destDesign = path.join(process.cwd(), 'DESIGN.md')
+  if (sourceDesign && (overwriteDesign || !fs.existsSync(destDesign))) {
+    fs.copyFileSync(sourceDesign, destDesign)
   }
   const bundledSlop = path.join(__dirname, '..', 'slop-ai-indo.md')
   if (fs.existsSync(bundledSlop)) {
@@ -409,7 +441,15 @@ export function updateAll({ locations = ['project', 'global'] } = {}) {
   const projectSkills = new Set()
 
   for (const location of locations) {
-    for (const target of resolveTargets(location)) {
+    const targets = resolveTargets(location)
+    if (location === 'project') {
+      const legacyDir = path.join(resolveBase(location), '.agent', 'skills')
+      if (fs.existsSync(path.join(legacyDir, CORE)) && !targets.some((t) => t.path === legacyDir)) {
+        const sharedAgents = AGENTS.filter((a) => a.dir === '.agents/skills')
+        targets.push({ agents: sharedAgents, path: legacyDir, exists: true })
+      }
+    }
+    for (const target of targets) {
       if (!fs.existsSync(path.join(target.path, CORE))) continue
       const skills = SKILL_NAMES.filter((s) => fs.existsSync(path.join(target.path, s)))
       if (skills.length === 0) continue
@@ -425,7 +465,7 @@ export function updateAll({ locations = ['project', 'global'] } = {}) {
 
   // Satu blok per berkas entri pointer, sehingga gabungan skill dari seluruh folder proyek dijadikan satu daftar.
   const pointers = projectTargets.length > 0
-    ? updatePointers({ targets: projectTargets, skills: [...projectSkills] })
+    ? updatePointers({ targets: projectTargets, skills: [...projectSkills], overwriteDesign: false })
     : []
   if (projectTargets.length > 0) {
     try {
