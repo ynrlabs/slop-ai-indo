@@ -15,7 +15,7 @@ export function banner() {
     ...LOGO,
     '',
     '  ' + pc.dim('Slop AI Indo: Aturan untuk AI Coding Agent'),
-    '  ' + pc.dim('Pemasang Resmi (installer v1.6.0)'),
+    '  ' + pc.dim('Pemasang Resmi (installer v1.7.0)'),
     '',
   ].join('\n')
 }
