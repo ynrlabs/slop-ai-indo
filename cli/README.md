@@ -36,7 +36,7 @@ Perintah ini secara otomatis memasang **1 paket lengkap**:
 - `DESIGN.md`: Standar estetika human-crafted (bisa dipilih langsung saat instalasi: Enterprise SaaS, Dark Modern, Fintech & Transaksi, DevTools, Minimalist Monochrome, Editorial, Utilitarian, atau Bawaan).
 - `AGENTS.md`: Aturan otomatis AI agent saat membuka proyek terkait (termasuk Zero-Slop Token Efficiency & larangan scan folder berat).
 - `slop-ai-indo.md`: Mesin filter inti (38 aturan wajib).
-- `.agents/`: Folder konfigurasi lengkap dengan 11 modul skill terstandar (termasuk arsitektur backend, audit keamanan, testing, dan kebersihan kode).
+- `.agents/`: Folder konfigurasi lengkap dengan 13 modul skill terstandar (termasuk arsitektur backend, audit proyek & keamanan, testing, efisiensi token, dan kebersihan kode).
 
 ### 2. Pemasang Instan Lokal Windows (`slop.bat` & `slop.ps1`)
 
@@ -188,7 +188,7 @@ Skill dimuat saat sesi agen dimulai, jadi bukalah sesi baru setelah melakukan pe
 | **slop-ai-indo-backend** | Arsitektur backend & API: Clean REST URL, parameter binding, controller ramping, DTO/Resource, database lookup table, $fillable, foreign key cascade | v1.1.0 |
 | **slop-ai-indo-test** | Pengujian otomatis & mocking: pemberantasan tes palsu, over-mocking, asersi hampa, skenario kegagalan nyata | v1.1.0 |
 | **slop-ai-indo-concise** | Efisiensi token & komunikasi: memangkas obrolan basa-basi AI, prinsip *Say Less & Answer First* (terinspirasi Caveman), dan payload verbatim lengkap | v1.4.0 |
-| **slop-ai-indo-audit** | Audit proyek menyeluruh & scoring objektif 9 kategori berbasis bukti untuk evaluasi kesiapan produksi | v1.6.0 |
+| **slop-ai-indo-audit** | Audit proyek menyeluruh & scoring objektif 9 kategori berbasis bukti untuk evaluasi kesiapan produksi | v1.7.0 |
 
 Pilih skill yang sesuai dengan pekerjaan:
 - Membuat UI → `slop-ai-indo-ui`
@@ -202,6 +202,7 @@ Pilih skill yang sesuai dengan pekerjaan:
 - Arsitektur backend & API → `slop-ai-indo-backend`
 - Pengujian otomatis & unit test → `slop-ai-indo-test`
 - Komunikasi ringkas & hemat token → `slop-ai-indo-concise`
+- Audit proyek & evaluasi kesiapan produksi → `slop-ai-indo-audit`
 - Tugas campuran → pasang beberapa skill sekaligus
 - Tanpa skill tambahan → berkas inti sendirian sudah merupakan filter yang lengkap
 

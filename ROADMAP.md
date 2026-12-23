@@ -6,10 +6,10 @@
 
 ## Posisi Kita Saat Ini
 
-Rilis terbaru saat ini adalah **v1.7.0**. Slop AI Indo adalah **sistem terpaket**: sebuah filter inti ramping yang selalu dimuat ditambah sepuluh skill modular pelengkap, yang masing-masing didistribusikan sebagai folder skill agen terstandar (`skills/<nama>/SKILL.md`). Tidak ada README terpisah per modul skill.
+Rilis terbaru saat ini adalah **v1.7.0**. Slop AI Indo adalah **sistem terpaket**: sebuah filter inti ramping yang selalu dimuat ditambah dua belas skill modular pelengkap, yang masing-masing didistribusikan sebagai folder skill agen terstandar (`skills/<nama>/SKILL.md`). Tidak ada README terpisah per modul skill.
 
 - **Filter Inti: 38 Aturan** terbagi dalam tiga tingkatan (*Hard Gate*, *Purpose-Gate*, *Quality Locks*), sebuah *Liveliness Toolkit*, dan dua mode penggunaan (*During / After*). Jumlah aturan ini dipertahankan sejak v2.2 dan tingkatannya tidak digeser, namun rincian aturan terus diasah dan disempurnakan seiring waktu. Berkas tunggal `slop-ai-indo.md` tetap menjadi filter lengkap yang dapat Anda salin langsung ke jendela chat apa pun; wizard instalasi di dalamnya berfungsi sebagai jalur pemasangan manual.
-- **Sebelas Skill Terstandar:** `slop-ai-indo` (inti), ditambah `slop-ai-indo-ui`, `slop-ai-indo-copywriting`, `slop-ai-indo-human`, `slop-ai-indo-layoutmobile`, `slop-ai-indo-code`, `slop-ai-indo-security`, `slop-ai-indo-docs`, `slop-ai-indo-identity`, `slop-ai-indo-backend`, dan `slop-ai-indo-test`. Setiap skill hanya dimuat saat tugas memerlukannya.
+- **Tiga Belas Skill Terstandar:** `slop-ai-indo` (inti), ditambah `slop-ai-indo-ui`, `slop-ai-indo-copywriting`, `slop-ai-indo-human`, `slop-ai-indo-layoutmobile`, `slop-ai-indo-code`, `slop-ai-indo-security`, `slop-ai-indo-docs`, `slop-ai-indo-identity`, `slop-ai-indo-backend`, `slop-ai-indo-test`, `slop-ai-indo-concise`, dan `slop-ai-indo-audit`. Setiap skill hanya dimuat saat tugas memerlukannya.
 - **Distribusi Multi-Pintu:** Tujuh jalur instalasi dari satu repositori tunggal, dan alat pemeriksa kontras juga disediakan sebagai kakas MCP di dalam plugin. Jalur-jalur tersebut meliputi skrip pemasang lokal (`slop.bat` / `slop.ps1`), direktori skills.sh, dan plugin native untuk Claude Code, Antigravity, Codex, Cursor, dan Kimi Code.
 - **Folder Bersama (.agents/skills/):** Antigravity membacanya secara default, Hermes memperlakukannya sebagai tier proyek di samping `.hermes/skills/`, dan Copilot, OpenCode, Codex, serta Kimi Code membacanya sebagai salah satu root pencarian. Pemasang menuliskan jalur resmi yang terdokumentasi untuk setiap agen sehingga instalasi selalu konsisten.
 
@@ -61,7 +61,11 @@ Penomoran versi hingga v3.0.0 mengikuti satu prinsip sederhana agar setiap fokus
 | **v1.3.0** | Peningkatan mesin linter deterministik (`slop-lint`) dengan deteksi 15 aturan lintas 3 tingkatan (termasuk silent catch B-01, mass assignment B-02, ikon sparkle R-04, glassmorphism R-10, link mati R-24), migrasi workflow CI/CD ke Node 22, standarisasi preset desain, dan pembersihan aturan internal. |
 | **v1.3.1** | Pembaruan dokumentasi linter komprehensif pada README, penyesuaian dependensi CI/CD, dan sinkronisasi tarball paket npm. |
 | **v1.4.0** | Penambahan modul efisiensi komunikasi & token (`slop-ai-indo-concise`) terinspirasi prinsip Caveman (*Say Less, Answer First, Payload Verbatim*), integrasi duet hemat token pada dokumentasi dan CLI, serta pembaruan manifes lintas agen. |
-| **v1.4.1** | **Rilis Saat Ini.** Penambahan aturan Hard Gate `R-04-EMOJI-PREFIX` pada linter dan standar UI: pelarangan emoji dan icon prefix dekoratif pada judul modal, sub-heading formulir/fieldset, dan tombol aksi, penegakan prinsip Clean Typography-First, serta pembaruan test suite linter deterministik. |
+| **v1.4.1** | Penambahan aturan Hard Gate `R-04-EMOJI-PREFIX` pada linter dan standar UI: pelarangan emoji dan icon prefix dekoratif pada judul modal, sub-heading formulir/fieldset, dan tombol aksi, penegakan prinsip Clean Typography-First, serta pembaruan test suite linter deterministik. |
+| **v1.5.0** | Penambahan generator peta direktori `PROJECT_MAP.json` (`slop-map`), template skrip multi-bahasa (Node.js, Python, PHP), dan aturan efisiensi token (Zero-Slop Token Efficiency) di `AGENTS.md`. |
+| **v1.5.2** | Penambahan preset desain Flutter Mobile, SAP, dan Shopify, pembaruan installer CLI interaktif, serta sinkronisasi konfigurasi plugin lintas agen. |
+| **v1.6.0** | Penambahan preset desain Flutter Fintech, Flutter POS, Raycast, dan Rekrutmen CPNS, serta pembaruan pustaka instalasi CLI. |
+| **v1.7.0** | **Rilis Saat Ini.** Penambahan AI Project Engineering Toolkit (`init`, `detect`, `arch`, `prd`, `config`, `audit`), knowledge registry stack dan arsitektur, mesin audit & scoring objektif 9 kategori berbasis bukti, skill `slop-ai-indo-audit`, serta pembaruan server `slop-mcp`. |
 
 ---
 
