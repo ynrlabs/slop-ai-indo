@@ -48,6 +48,12 @@ if (fs.existsSync(agentsSkills)) {
   })
 }
 
+const repoRules = path.join(repoRoot, 'rules')
+const agentsRules = path.join(repoRoot, '.agents', 'rules')
+if (fs.existsSync(repoRules) && fs.existsSync(agentsRules)) {
+  fs.cpSync(repoRules, agentsRules, { recursive: true })
+}
+
 // Salin presets/ ke cli/presets untuk distribusi paket npm
 const repoPresets = path.join(repoRoot, 'presets')
 const cliPresets = path.join(__dirname, '..', 'presets')
@@ -62,6 +68,14 @@ const cliTemplates = path.join(__dirname, '..', 'templates')
 if (fs.existsSync(repoTemplates)) {
   fs.rmSync(cliTemplates, { recursive: true, force: true })
   fs.cpSync(repoTemplates, cliTemplates, { recursive: true })
+}
+
+// Sync knowledge/ to cli/knowledge for npm package distribution
+const repoKnowledge = path.join(repoRoot, 'knowledge')
+const cliKnowledge = path.join(__dirname, '..', 'knowledge')
+if (fs.existsSync(repoKnowledge)) {
+  fs.rmSync(cliKnowledge, { recursive: true, force: true })
+  fs.cpSync(repoKnowledge, cliKnowledge, { recursive: true })
 }
 
 // Salin DESIGN.md, slop-ai-indo.md, README.md, dan LICENSE ke cli/ untuk paket npm

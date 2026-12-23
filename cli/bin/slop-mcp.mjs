@@ -8,10 +8,14 @@
 import readline from 'node:readline'
 import path from 'node:path'
 import { lintContent, lintPath, RULES } from '../lib/linter.mjs'
+import { VERSION } from '../lib/install.mjs'
+import { detectProject } from '../lib/detector.mjs'
+import { recommendArchitectures } from '../lib/architecture.mjs'
+import { runProjectAudit } from '../lib/audit/engine.mjs'
 
 const PROTOCOL_VERSION = '2024-11-05'
 const SERVER_NAME = 'slop-ai-indo-mcp'
-const SERVER_VERSION = '1.1.0'
+export const SERVER_VERSION = VERSION
 
 // --- WCAG CONTRAST ALGORITHM ---
 function channel(c) {
@@ -132,6 +136,40 @@ const TOOLS = [
       required: ['ruleId'],
     },
   },
+  {
+    name: 'detect_project',
+    description: 'Mendeteksi teknologi/stack, versi, mode (new/existing), sinyal database/testing, arsitektur eksisting, dan artefak AI pada direktori proyek.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        targetPath: { type: 'string', description: 'Path direktori proyek (default: working directory saat ini)', default: '.' },
+      },
+    },
+  },
+  {
+    name: 'recommend_architecture',
+    description: 'Memberikan rekomendasi arsitektur beserta struktur folder, aturan dependensi, dan trade-off berdasarkan teknologi, skala, dan kompleksitas domain.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        stackId: { type: 'string', description: 'ID stack: laravel, flutter, nextjs, react, codeigniter, nodejs, php-native, atau custom' },
+        scale: { type: 'string', description: 'Skala proyek: mvp, production, atau enterprise', default: 'production' },
+        domain: { type: 'string', description: 'Kompleksitas domain: crud, workflow, multi-domain, offline-first, atau realtime', default: 'workflow' },
+      },
+      required: ['stackId'],
+    },
+  },
+  {
+    name: 'run_project_audit',
+    description: 'Menjalankan audit proyek read-only 9 kategori berbobot dan menghasilkan skor objektif 0-100, temuan bukti, daftar NOT VERIFIED, dan roadmap perbaikan.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        targetPath: { type: 'string', description: 'Path direktori proyek target (default: working directory saat ini)', default: '.' },
+        stackId: { type: 'string', description: 'Override ID stack opsional' },
+      },
+    },
+  },
 ]
 
 // --- JSON-RPC STDIO TRANSPORT ---
@@ -207,6 +245,34 @@ export function handleToolCall(name, args = {}) {
       }
       return {
         content: [{ type: 'text', text: JSON.stringify(matched, null, 2) }],
+      }
+    }
+
+    case 'detect_project': {
+      const targetDir = path.resolve(process.cwd(), args.targetPath || '.')
+      const res = detectProject(targetDir)
+      return {
+        content: [{ type: 'text', text: JSON.stringify(res, null, 2) }],
+      }
+    }
+
+    case 'recommend_architecture': {
+      const { stackId, scale = 'production', domain = 'workflow' } = args
+      if (!stackId) throw new Error('Parameter stackId wajib diisi.')
+      const res = recommendArchitectures({ stackId, scale, domain })
+      return {
+        content: [{ type: 'text', text: JSON.stringify(res, null, 2) }],
+      }
+    }
+
+    case 'run_project_audit': {
+      const targetDir = path.resolve(process.cwd(), args.targetPath || '.')
+      const { report } = runProjectAudit(targetDir, {
+        stackId: args.stackId,
+        writeArtifacts: false,
+      })
+      return {
+        content: [{ type: 'text', text: JSON.stringify(report, null, 2) }],
       }
     }
 

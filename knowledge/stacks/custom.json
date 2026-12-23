@@ -1,0 +1,144 @@
+{
+  "id": "custom",
+  "name": "Custom Project",
+  "category": "custom",
+  "languages": ["multi"],
+  "description": "Proyek kustom (Go, Python, Rust, Vue, Svelte, monorepo, atau stack khusus lainnya).",
+  "hasDatabaseDefault": true,
+  "extraIgnoreDirs": [],
+  "detectors": {
+    "files": [],
+    "dirs": []
+  },
+  "recommendedArchitectures": [
+    {
+      "id": "clean-architecture",
+      "scales": ["production", "enterprise"],
+      "domains": ["multi-domain", "workflow"],
+      "priority": 1,
+      "label": "Clean Architecture",
+      "reason": "Independen terhadap bahasa dan framework; cocok untuk proyek kustom berumur panjang dengan aturan bisnis jelas.",
+      "tradeoffs": "Batas dependensi sangat teruji; butuh disiplin menjaga jumlah layer tetap proporsional.",
+      "folderBlueprint": [
+        "src/domain/             # Core entities, policies, repository/gateway interfaces",
+        "src/application/        # Use cases & DTOs",
+        "src/infrastructure/     # Database, external APIs, filesystem adapters",
+        "src/interfaces/         # HTTP/CLI/UI delivery adapters",
+        "tests/                  # Unit & integration tests mirroring modules"
+      ],
+      "dependencyRules": [
+        "Dependencies point strictly inward toward src/domain.",
+        "Infrastructure and delivery layers implement interfaces defined in domain/application."
+      ],
+      "antiPatterns": [
+        "Importing transport or database libraries inside domain layer"
+      ]
+    },
+    {
+      "id": "modular-monolith",
+      "scales": ["mvp", "production", "enterprise"],
+      "domains": ["crud", "workflow", "multi-domain"],
+      "priority": 2,
+      "label": "Modular Monolith",
+      "reason": "Struktur pragmatis berbasis modul bisnis yang mudah diterapkan di hampir semua bahasa pemrograman.",
+      "tradeoffs": "Cepat dikembangkan dan mudah dipetakan ke tim; perlu konvensi kontrak publik antar modul.",
+      "folderBlueprint": [
+        "src/modules/<domain>/   # Self-contained business module (api, service, data)",
+        "src/shared/             # Cross-cutting infrastructure (logging, auth, config)",
+        "tests/"
+      ],
+      "dependencyRules": [
+        "Modules interact only via public interfaces, never internal data layers."
+      ],
+      "antiPatterns": [
+        "Circular imports between business modules"
+      ]
+    },
+    {
+      "id": "hexagonal",
+      "scales": ["production", "enterprise"],
+      "domains": ["workflow", "multi-domain", "realtime"],
+      "priority": 3,
+      "label": "Hexagonal Architecture (Ports & Adapters)",
+      "reason": "Ideal untuk layanan backend, CLI, atau worker yang memiliki banyak adapter input/output.",
+      "tradeoffs": "Testability tinggi lewat fake adapters; menambah abstraksi port.",
+      "folderBlueprint": [
+        "src/core/               # Domain & use cases",
+        "src/ports/              # Inbound & outbound port contracts",
+        "src/adapters/           # Concrete HTTP, CLI, DB, queue implementations"
+      ],
+      "dependencyRules": [
+        "Core depends only on ports, never concrete adapters."
+      ],
+      "antiPatterns": [
+        "Bypassing ports by importing concrete database clients in core"
+      ]
+    },
+    {
+      "id": "feature-first",
+      "scales": ["mvp", "production"],
+      "domains": ["crud", "workflow"],
+      "priority": 4,
+      "label": "Feature-First",
+      "reason": "Cocok untuk aplikasi UI/client-heavy berbasis komponen dengan perubahan fitur cepat.",
+      "tradeoffs": "Lokalitas perubahan sangat tinggi; tetap butuh folder shared/core yang terkelola.",
+      "folderBlueprint": [
+        "src/features/<feature>/",
+        "src/shared/",
+        "tests/"
+      ],
+      "dependencyRules": [
+        "Keep cross-feature dependencies minimal and explicit."
+      ],
+      "antiPatterns": [
+        "Deep cross-feature internal imports"
+      ]
+    },
+    {
+      "id": "mvc",
+      "scales": ["mvp"],
+      "domains": ["crud"],
+      "priority": 5,
+      "label": "MVC + Service Layer",
+      "reason": "Sederhana dan cepat untuk aplikasi web standar skala kecil hingga menengah.",
+      "tradeoffs": "Familiar bagi hampir semua developer; hindari fat controllers.",
+      "folderBlueprint": [
+        "src/controllers/",
+        "src/services/",
+        "src/models/",
+        "src/views/"
+      ],
+      "dependencyRules": [
+        "Controllers handle transport only; services hold business rules."
+      ],
+      "antiPatterns": [
+        "Fat controllers mixing validation, queries, and formatting"
+      ]
+    }
+  ],
+  "notRecommendedArchitectures": [],
+  "defaultSkills": [
+    "slop-ai-indo",
+    "slop-ai-indo-code",
+    "slop-ai-indo-security",
+    "slop-ai-indo-test",
+    "slop-ai-indo-docs",
+    "slop-ai-indo-concise"
+  ],
+  "recommendedDesignPresets": ["default", "saas-n8n", "dark-saas-vercel", "dokumentasi-api"],
+  "developmentRules": [
+    "Keep functions focused, validate external inputs at boundaries, and never swallow errors silently.",
+    "Separate configuration and secrets into environment variables; never commit credentials.",
+    "Prefer native static typing and self-explanatory identifiers over boilerplate doc comments.",
+    "Use parameterized queries for any database access and enforce server-side authorization."
+  ],
+  "testingGuidelines": {
+    "frameworks": ["Project Native Test Runner"],
+    "commands": ["(configure project test command in .slop/project.json)"],
+    "rules": [
+      "Test happy path, boundary/invalid inputs, and external failure modes for every critical module.",
+      "Avoid trivial assertions and excessive mocking of the unit under test."
+    ]
+  },
+  "safeCheckCommands": []
+}

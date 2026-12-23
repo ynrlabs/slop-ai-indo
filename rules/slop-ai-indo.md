@@ -24,6 +24,7 @@ Untuk pekerjaan UI, teks, aksesibilitas, tata letak mobile, atau komentar kode, 
 - Backend & arsitektur server: skills/slop-ai-indo-backend/SKILL.md
 - Pengujian otomatis & testing: skills/slop-ai-indo-test/SKILL.md
 - Audit keamanan: skills/slop-ai-indo-security/SKILL.md
+- Audit proyek menyeluruh & scoring: skills/slop-ai-indo-audit/SKILL.md
 - Dokumentasi teknis & API: skills/slop-ai-indo-docs/SKILL.md
 - Identitas & karakter produk: skills/slop-ai-indo-identity/SKILL.md
 - Komunikasi ringkas & efisiensi token: skills/slop-ai-indo-concise/SKILL.md

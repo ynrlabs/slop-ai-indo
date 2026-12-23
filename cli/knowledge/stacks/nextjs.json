@@ -1,0 +1,114 @@
+{
+  "id": "nextjs",
+  "name": "Next.js",
+  "category": "fullstack",
+  "languages": ["typescript", "javascript"],
+  "description": "Framework React fullstack dengan App Router, Server Components, Server Actions, dan API Routes.",
+  "hasDatabaseDefault": true,
+  "extraIgnoreDirs": [".next", ".vercel", "out"],
+  "detectors": {
+    "files": [
+      { "path": "next.config.js", "weight": 45 },
+      { "path": "next.config.mjs", "weight": 45 },
+      { "path": "next.config.ts", "weight": 45 }
+    ],
+    "dirs": [
+      { "path": "app", "weight": 10 },
+      { "path": "src/app", "weight": 15 },
+      { "path": "pages", "weight": 10 }
+    ],
+    "npmPackages": [
+      { "name": "next", "weight": 60, "isVersionSource": true }
+    ]
+  },
+  "recommendedArchitectures": [
+    {
+      "id": "feature-first",
+      "scales": ["mvp", "production"],
+      "domains": ["crud", "workflow"],
+      "priority": 1,
+      "label": "Feature-First (App Router Colocation)",
+      "reason": "Menjaga route segments App Router tetap tipis sementara komponen, schema validasi, dan aksi per fitur dikelompokkan rapi di src/features/.",
+      "tradeoffs": "Ideal dengan batas Server/Client Component Next.js; disiplin penandaan 'use client' dan server-only tetap diperlukan.",
+      "folderBlueprint": [
+        "src/app/                    # Thin route entries (page.tsx, layout.tsx, route.ts)",
+        "src/features/<feature>/components/  # Feature UI components",
+        "src/features/<feature>/actions/     # Validated Server Actions / mutations",
+        "src/features/<feature>/queries/     # Server-only data fetching & caching",
+        "src/features/<feature>/schemas/     # Zod input/output validation schemas",
+        "src/lib/                    # DB client, auth, shared utilities",
+        "src/components/ui/          # Reusable design system primitives"
+      ],
+      "dependencyRules": [
+        "Route pages orchestrate feature components and server queries; avoid embedding complex business logic inside page.tsx.",
+        "Never import server-only DB/secret modules into 'use client' components; enforce with 'server-only'.",
+        "Validate all Route Handler and Server Action inputs with Zod before DB access."
+      ],
+      "antiPatterns": [
+        "Marking root layout or entire pages as 'use client' unnecessarily",
+        "Exposing server secrets via NEXT_PUBLIC_ environment variables",
+        "Fetching internal Next.js API routes from Server Components instead of calling server query functions"
+      ]
+    },
+    {
+      "id": "modular-monolith",
+      "scales": ["production", "enterprise"],
+      "domains": ["multi-domain", "workflow"],
+      "priority": 2,
+      "label": "Modular Monolith",
+      "reason": "Memisahkan domain backend dan frontend besar dalam modul terisolasi dengan kontrak publik eksplisit.",
+      "tradeoffs": "Mencegah ketergantungan silang antar fitur pada aplikasi SaaS besar; butuh aturan linting batas impor antar modul.",
+      "folderBlueprint": [
+        "src/app/                    # Route shell & API transport layer",
+        "src/modules/<domain>/domain/        # Domain rules & types",
+        "src/modules/<domain>/application/   # Use cases & service orchestration",
+        "src/modules/<domain>/infrastructure/# Prisma/Drizzle repositories & external APIs",
+        "src/modules/<domain>/ui/            # Domain UI components",
+        "src/shared/                 # Cross-cutting UI primitives, auth, logging"
+      ],
+      "dependencyRules": [
+        "Modules expose a single public entry (index.ts); cross-module deep imports are prohibited.",
+        "Infrastructure adapters stay isolated behind server-only boundaries."
+      ],
+      "antiPatterns": [
+        "Cross-module direct Prisma calls bypassing domain services",
+        "Mixing client hooks and server DB imports inside shared barrel files"
+      ]
+    }
+  ],
+  "notRecommendedArchitectures": [
+    { "id": "hmvc", "reason": "Next.js App Router menggunakan komposisi React Server/Client Components, bukan HMVC." }
+  ],
+  "defaultSkills": [
+    "slop-ai-indo",
+    "slop-ai-indo-ui",
+    "slop-ai-indo-layoutmobile",
+    "slop-ai-indo-human",
+    "slop-ai-indo-backend",
+    "slop-ai-indo-security",
+    "slop-ai-indo-test",
+    "slop-ai-indo-code",
+    "slop-ai-indo-concise"
+  ],
+  "recommendedDesignPresets": ["saas-n8n", "dark-saas-vercel", "ecommerce", "dokumentasi-api", "blog-artikel", "default"],
+  "developmentRules": [
+    "Default to React Server Components; add 'use client' only at leaf interactive boundaries.",
+    "Validate every Server Action and Route Handler payload with Zod or Valibot and enforce server-side authentication/authorization.",
+    "Never place secrets in NEXT_PUBLIC_* variables; verify server-only imports for DB and secret access.",
+    "Provide loading.tsx, error.tsx, and explicit empty states for data-driven routes.",
+    "Use next/image with explicit dimensions/sizes and avoid unbounded DB queries without pagination.",
+    "Avoid transition-all and rounded-full on buttons/inputs; preserve accessible focus-visible outlines."
+  ],
+  "testingGuidelines": {
+    "frameworks": ["Vitest", "Jest", "Playwright"],
+    "commands": ["npm test", "npx vitest run", "npx playwright test"],
+    "rules": [
+      "Unit-test domain logic, Zod schemas, and Route Handlers including invalid payload and unauthorized access cases.",
+      "Use Playwright for critical E2E user journeys (auth, CRUD forms, error handling) against local test DB."
+    ]
+  },
+  "safeCheckCommands": [
+    { "id": "npm-lint", "cmd": "npm run lint", "category": "code-quality" },
+    { "id": "npm-test", "cmd": "npm test -- --run", "category": "testing" }
+  ]
+}

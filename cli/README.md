@@ -7,6 +7,7 @@
 
 ## Apa yang Dilakukannya
 
+- **AI Project Engineering Toolkit:** Deteksi stack & struktur proyek (Laravel, Flutter, Next.js, React, CodeIgniter, Node.js, PHP Native, Custom), rekomendasi arsitektur berbasis teknologi dan skala (Clean Architecture, MVC, HMVC, DDD, Feature-First, Modular Monolith, Hexagonal), generator PRD 13 bagian wajib, konfigurasi AI spesifik proyek (`.slop/project.json`, `.slop/rules/*`), serta mesin audit & scoring 9 kategori berbasis bukti (`PROJECT_AUDIT_REPORT.md`).
 - **38 aturan wajib** (R-01 hingga R-38) dalam tiga tingkatan: *Hard Gate* (mutlak tanpa kompromi), *Purpose-Gate* (teknik diizinkan hanya jika ada alasan fungsional), *Quality Locks* (kunci konsistensi visual & kode).
 - **Liveliness Toolkit** dengan tiga skala kendali (*ENERGY / RHYTHM / MOTION*) dan pembacaan desain, sehingga hasilnya hidup dan spesifik, bukan sekadar "bersih".
 - **Peta Direktori Instan (`PROJECT_MAP.json`) & Efisiensi Token:** Memetakan seluruh struktur proyek dalam satu kali baca dan melarang agen AI melakukan recursive scan yang boros token pada folder dependensi berat.
@@ -186,7 +187,8 @@ Skill dimuat saat sesi agen dimulai, jadi bukalah sesi baru setelah melakukan pe
 | **slop-ai-indo-identity** | Karakter & identitas produk: pencegahan penjiplakan layout SaaS populer, ikon generik, dan palet acak | v1.0.2 |
 | **slop-ai-indo-backend** | Arsitektur backend & API: Clean REST URL, parameter binding, controller ramping, DTO/Resource, database lookup table, $fillable, foreign key cascade | v1.1.0 |
 | **slop-ai-indo-test** | Pengujian otomatis & mocking: pemberantasan tes palsu, over-mocking, asersi hampa, skenario kegagalan nyata | v1.1.0 |
-| **slop-ai-indo-concise** | Efisiensi token & komunikasi: memangkas obrolan basa-basi AI, prinsip *Say Less & Answer First* (terinspirasi Caveman), dan payload verbatim lengkap | v1.1.0 |
+| **slop-ai-indo-concise** | Efisiensi token & komunikasi: memangkas obrolan basa-basi AI, prinsip *Say Less & Answer First* (terinspirasi Caveman), dan payload verbatim lengkap | v1.4.0 |
+| **slop-ai-indo-audit** | Audit proyek menyeluruh & scoring objektif 9 kategori berbasis bukti untuk evaluasi kesiapan produksi | v1.6.0 |
 
 Pilih skill yang sesuai dengan pekerjaan:
 - Membuat UI → `slop-ai-indo-ui`
@@ -239,6 +241,49 @@ Slop AI Indo digunakan dalam salah satu dari dua mode, yang ditentukan di awal s
 
 - **DURING (Saat Pengerjaan):** Memandu pengerjaan saat kode sedang dibangun, mencegah AI slop sejak awal. Gunakan saat membuat fitur atau UI baru dari nol.
 - **AFTER (Audit Pasca Pengerjaan):** Mengaudit pekerjaan yang sudah selesai: menghasilkan daftar temuan bernomor, meminta persetujuan mana yang harus diperbaiki, lalu memberikan laporan tindak lanjut. Gunakan untuk membersihkan kode yang sudah ada.
+
+## AI Project Engineering Toolkit (CLI Subcommands)
+
+Selain mode wizard interaktif (`npx slop-ai-indo`), seluruh tahapan engineering dapat dijalankan secara modular maupun non-interaktif (CI/CD):
+
+```bash
+# Inisialisasi lengkap terpandu (atau non-interaktif dengan --yes)
+npx slop-ai-indo init
+npx slop-ai-indo init --stack=laravel --arch=modular-monolith --scale=production --with-prd --yes
+
+# Deteksi teknologi, versi, database, test runner, dan struktur existing
+npx slop-ai-indo detect
+npx slop-ai-indo detect --json
+
+# Rekomendasi arsitektur sesuai teknologi, skala, dan kompleksitas domain
+npx slop-ai-indo arch
+npx slop-ai-indo arch --stack=flutter --scale=enterprise --domain=offline-first --write
+
+# Generator & validator PRD (13 bagian wajib, skala mvp/production/enterprise)
+npx slop-ai-indo prd
+npx slop-ai-indo prd --validate docs/PRD.md
+
+# Regenerasi konfigurasi AI spesifik proyek (.slop/rules/*, AGENTS.md, DESIGN.md, PROJECT_MAP.json)
+npx slop-ai-indo config
+
+# Audit proyek menyeluruh 9 kategori berbobot & scoring 0-100 (read-only)
+npx slop-ai-indo audit
+npx slop-ai-indo audit --run-checks
+npx slop-ai-indo audit --ci --min-score=75
+```
+
+Kategori penilaian audit (total bobot 100%, dengan renormalisasi transparan jika proyek stateless tanpa database):
+1. Security (18%)
+2. Code Quality (14%)
+3. Architecture & Design (13%)
+4. Testing & Reliability (12%)
+5. Database Design (11%)
+6. Performance (10%)
+7. Maintainability (8%)
+8. Best Practices (8%)
+9. Documentation (6%)
+
+Hasil audit ditulis ke `PROJECT_AUDIT_REPORT.md` dan `.slop/audit-latest.json` dengan status `PASS`, `WARNING`, `FAIL`, atau `NOT VERIFIED`, dilengkapi anti-inflation cap (temuan `P0 Critical` membatasi skor maksimal 59 dengan verdict `NOT APPROVED FOR PRODUCTION`).
 
 ## Mesin Linter Deterministik (`slop-lint`)
 
@@ -311,6 +356,9 @@ Tambahkan entri berikut pada konfigurasi MCP IDE Anda:
 3. **`lint_file`**: Menjalankan analisis statis deterministik pada path berkas atau direktori proyek.
 4. **`validate_delivery_gate`**: Memvalidasi kelengkapan 4 blok laporan Delivery Gate (Aturan, Smoke Test, Kontras, dan status akhir).
 5. **`get_rule`**: Mengambil referensi detail dan solusi perbaikan dari suatu aturan anti-slop berdasarkan Rule ID.
+6. **`detect_project`**: Mendeteksi teknologi/stack, mode (new/existing), sinyal database/testing, dan artefak AI pada proyek.
+7. **`recommend_architecture`**: Menghasilkan rekomendasi arsitektur, blueprint folder, dan aturan dependensi sesuai teknologi dan skala.
+8. **`run_project_audit`**: Menjalankan audit proyek read-only 9 kategori dan mengembalikan laporan JSON terstruktur beserta skor objektif.
 
 ---
 

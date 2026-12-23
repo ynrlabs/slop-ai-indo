@@ -1,0 +1,19 @@
+{
+  "id": "modular-monolith",
+  "name": "Modular Monolith",
+  "summary": "Satu unit deployment yang dipecah menjadi modul-modul bisnis kohesif dengan batas publik eksplisit tanpa kompleksitas distribusi microservices.",
+  "bestFor": [
+    "Backend Node.js, Laravel, dan Next.js fullstack skala Production hingga Enterprise",
+    "Aplikasi dengan 4+ domain bisnis berbeda yang membutuhkan isolasi tinggi tetapi deployment sederhana"
+  ],
+  "avoidWhen": [
+    "Script CLI tunggal atau MVP mikro dengan 1-2 resource sederhana"
+  ],
+  "corePrinciples": [
+    "Setiap modul memiliki API publik tunggal (Facade/Service/Contract); impor langsung ke internal modul lain dilarang.",
+    "Kepemilikan data per modul jelas: modul lain membaca lewat kontrak/query service, bukan menulis tabel modul lain langsung.",
+    "Shared kernel dijaga tetap kecil dan bebas logika bisnis spesifik modul."
+  ],
+  "layerDiagram": "Transport Shell -> modules/<domain> (Public API -> Service -> Data) <-> Shared Kernel (Auth, Logger, Config)",
+  "migrationTips": "Kelompokkan rute dan service baru ke modules/<domain>/ terlebih dahulu, lalu tetapkan aturan batas impor lintas modul secara bertahap."
+}

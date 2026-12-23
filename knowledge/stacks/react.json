@@ -1,0 +1,111 @@
+{
+  "id": "react",
+  "name": "React",
+  "category": "frontend",
+  "languages": ["typescript", "javascript"],
+  "description": "Aplikasi Frontend SPA berbasis React (Vite, CRA, atau bundler modern).",
+  "hasDatabaseDefault": false,
+  "extraIgnoreDirs": ["dist", "build", ".vite"],
+  "detectors": {
+    "files": [
+      { "path": "vite.config.ts", "weight": 20 },
+      { "path": "vite.config.js", "weight": 20 },
+      { "path": "vite.config.mjs", "weight": 20 }
+    ],
+    "dirs": [
+      { "path": "src", "weight": 15 }
+    ],
+    "npmPackages": [
+      { "name": "react", "weight": 55, "isVersionSource": true },
+      { "name": "react-dom", "weight": 15 }
+    ],
+    "excludeIfNpmPackages": ["next"]
+  },
+  "recommendedArchitectures": [
+    {
+      "id": "feature-first",
+      "scales": ["mvp", "production"],
+      "domains": ["crud", "workflow"],
+      "priority": 1,
+      "label": "Feature-First (Bulletproof React)",
+      "reason": "Mengelompokkan komponen, hooks, API client, dan tipe berdasarkan fitur bisnis sehingga mudah dihapus, diuji, dan dikembangkan tim.",
+      "tradeoffs": "Struktur paling pragmatis untuk SPA React modern; hindari ketergantungan sirkular antar fitur.",
+      "folderBlueprint": [
+        "src/app/                    # App shell, router, global providers",
+        "src/features/<feature>/api/        # Typed API requests & query hooks",
+        "src/features/<feature>/components/ # Feature-specific components",
+        "src/features/<feature>/hooks/      # Feature-specific state hooks",
+        "src/features/<feature>/types/      # Domain TypeScript types",
+        "src/components/ui/          # Reusable design system primitives",
+        "src/lib/                    # HTTP client, formatters, env config"
+      ],
+      "dependencyRules": [
+        "Features may import from src/components/ui and src/lib, never from another feature's internals.",
+        "Shared cross-feature orchestration belongs in src/app/."
+      ],
+      "antiPatterns": [
+        "Giant flat src/components/ folder mixing unrelated screens",
+        "Direct fetch() calls scattered inside presentational JSX components without error/loading state",
+        "Storing server state manually in useEffect without cleanup or AbortController"
+      ]
+    },
+    {
+      "id": "clean-architecture",
+      "scales": ["enterprise"],
+      "domains": ["multi-domain", "offline-first", "realtime"],
+      "priority": 2,
+      "label": "Clean Architecture Frontend",
+      "reason": "Memisahkan business rules frontend kompleks (editor, offline sync, multi-step workflow) dari komponen UI React.",
+      "tradeoffs": "Logika inti mudah diuji tanpa DOM; terlalu berat untuk dashboard CRUD biasa.",
+      "folderBlueprint": [
+        "src/domain/                 # Pure TypeScript entities, policies, port interfaces",
+        "src/application/            # Use cases & state orchestration",
+        "src/infrastructure/         # REST/WebSocket adapters, IndexedDB/storage",
+        "src/presentation/           # React pages, components, view hooks"
+      ],
+      "dependencyRules": [
+        "src/domain has zero React or browser-DOM imports.",
+        "src/presentation invokes application use cases, never raw HTTP adapters."
+      ],
+      "antiPatterns": [
+        "Leaking React hooks into domain or application modules"
+      ]
+    }
+  ],
+  "notRecommendedArchitectures": [
+    { "id": "hmvc", "reason": "HMVC tidak berlaku untuk arsitektur komponen React SPA." },
+    { "id": "mvc", "reason": "React menggunakan aliran data satu arah berbasis komponen dan hooks, bukan pola MVC tradisional." }
+  ],
+  "defaultSkills": [
+    "slop-ai-indo",
+    "slop-ai-indo-ui",
+    "slop-ai-indo-layoutmobile",
+    "slop-ai-indo-human",
+    "slop-ai-indo-copywriting",
+    "slop-ai-indo-test",
+    "slop-ai-indo-code",
+    "slop-ai-indo-concise"
+  ],
+  "recommendedDesignPresets": ["saas-n8n", "dark-saas-vercel", "raycast", "ecommerce", "default"],
+  "developmentRules": [
+    "Prefer TypeScript strict types and explicit props interfaces; avoid any and boilerplate JSDoc echoing types.",
+    "Always implement loading, empty, and error states for every asynchronous data view.",
+    "Avoid dangerouslySetInnerHTML without strict DOMPurify sanitization to prevent XSS.",
+    "Cancel pending fetch requests with AbortController or manage server state with TanStack Query.",
+    "Maintain keyboard accessibility (focus-visible, Escape to close modals, semantic <button>/<a>) and WCAG AA contrast.",
+    "Never put API secrets in client-side VITE_* environment variables."
+  ],
+  "testingGuidelines": {
+    "frameworks": ["Vitest", "React Testing Library", "Playwright"],
+    "commands": ["npm test", "npx vitest run"],
+    "rules": [
+      "Test user-observable behavior via accessible roles and labels rather than internal component state.",
+      "Mock network calls at HTTP boundary (MSW) instead of mocking child components excessively.",
+      "Cover loading, empty, validation error, and network failure states."
+    ]
+  },
+  "safeCheckCommands": [
+    { "id": "npm-lint", "cmd": "npm run lint", "category": "code-quality" },
+    { "id": "npm-test", "cmd": "npm test -- --run", "category": "testing" }
+  ]
+}

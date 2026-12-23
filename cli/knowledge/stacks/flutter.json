@@ -1,0 +1,110 @@
+{
+  "id": "flutter",
+  "name": "Flutter",
+  "category": "mobile",
+  "languages": ["dart"],
+  "description": "SDK aplikasi lintas platform (Android, iOS, Web, Desktop) berbasis Dart.",
+  "hasDatabaseDefault": false,
+  "extraIgnoreDirs": [".dart_tool", ".fvm", "android/.gradle", "android/build", "ios/Pods", "ios/.symlinks"],
+  "detectors": {
+    "files": [
+      { "path": "pubspec.yaml", "weight": 40 },
+      { "path": "lib/main.dart", "weight": 25 }
+    ],
+    "dirs": [
+      { "path": "lib", "weight": 15 },
+      { "path": "android", "weight": 10 },
+      { "path": "ios", "weight": 10 }
+    ],
+    "pubspecPackages": [
+      { "name": "flutter", "weight": 55, "isVersionSource": true }
+    ]
+  },
+  "recommendedArchitectures": [
+    {
+      "id": "feature-first",
+      "scales": ["mvp", "production"],
+      "domains": ["crud", "workflow", "offline-first"],
+      "priority": 1,
+      "label": "Feature-First Layered",
+      "reason": "Menyatukan UI, state management, dan data source per fitur sehingga navigasi kode cepat dan skalabel tanpa boilerplate berlebih.",
+      "tradeoffs": "Sangat produktif untuk tim 1-6 developer; pastikan kontrak bersama ditempatkan di core/ agar fitur tidak saling impor secara kacau.",
+      "folderBlueprint": [
+        "lib/core/              # Theme, network client, error types, routing, shared widgets",
+        "lib/features/<feature>/data/          # Models/DTOs, remote/local datasources, repositories",
+        "lib/features/<feature>/presentation/  # Screens, widgets, state controllers/blocs/notifiers",
+        "test/features/<feature>/              # Mirror unit & widget tests per feature"
+      ],
+      "dependencyRules": [
+        "Presentation widgets never call Dio/http or local DB directly; they consume state controllers/providers.",
+        "Features must not import internal widgets/datasources from other features; share via lib/core/."
+      ],
+      "antiPatterns": [
+        "Global layer-first folders mixing 30+ unrelated screens and models",
+        "Calling API endpoints inside Widget build() or initState() without controller abstraction",
+        "Forgetting to dispose TextEditingController, ScrollController, or StreamSubscription"
+      ]
+    },
+    {
+      "id": "clean-architecture",
+      "scales": ["production", "enterprise"],
+      "domains": ["multi-domain", "offline-first", "workflow"],
+      "priority": 2,
+      "label": "Clean Architecture (Feature-First)",
+      "reason": "Memisahkan Domain Entities, UseCases, dan Repository contracts dari detail API/storage serta framework Flutter untuk testability maksimal.",
+      "tradeoffs": "Sangat aman untuk aplikasi fintech/POS/enterprise dengan sinkronisasi offline; membutuhkan file mapping model-ke-entity tambahan.",
+      "folderBlueprint": [
+        "lib/core/              # Failure/Result types, DI container, network, secure storage, theme",
+        "lib/features/<feature>/domain/        # Pure Dart entities, repository interfaces, usecases",
+        "lib/features/<feature>/data/          # API DTOs, local cache/SQLite, repository implementations",
+        "lib/features/<feature>/presentation/  # Pages, reusable widgets, Cubit/Bloc/Riverpod state"
+      ],
+      "dependencyRules": [
+        "Domain layer imports only pure Dart packages; zero imports from package:flutter or Dio/SQLite.",
+        "Data layer implements Domain repository interfaces and maps DTOs to Domain entities.",
+        "Presentation interacts only with UseCases or Domain models."
+      ],
+      "antiPatterns": [
+        "Pass-through UseCases with zero logic on trivial getters when not needed",
+        "Leaking BuildContext into repositories or domain usecases"
+      ]
+    }
+  ],
+  "notRecommendedArchitectures": [
+    { "id": "hmvc", "reason": "HMVC adalah pola server web PHP klasik dan tidak relevan dengan pohon widget reaktif Flutter." },
+    { "id": "mvc", "reason": "MVC klasik sering memicu God Controller pada aplikasi mobile dengan banyak async state dan lifecycle widget." }
+  ],
+  "defaultSkills": [
+    "slop-ai-indo",
+    "slop-ai-indo-ui",
+    "slop-ai-indo-layoutmobile",
+    "slop-ai-indo-human",
+    "slop-ai-indo-security",
+    "slop-ai-indo-test",
+    "slop-ai-indo-code",
+    "slop-ai-indo-concise"
+  ],
+  "recommendedDesignPresets": ["flutter_mobile_one", "flutter_fintech", "flutter_pos", "saas-n8n", "default"],
+  "developmentRules": [
+    "Always dispose TextEditingController, FocusNode, AnimationController, ScrollController, and StreamSubscriptions in dispose().",
+    "Store authentication tokens and sensitive secrets in flutter_secure_storage, never in plaintext SharedPreferences.",
+    "Never hardcode development API base URLs, API keys, or production credentials in Dart source files; use --dart-define or environment configs.",
+    "Handle loading, empty, error, and offline states explicitly on every async screen.",
+    "Use const constructors where possible and avoid heavy computation inside Widget.build().",
+    "Guard UI against RenderFlex overflow with SafeArea, Expanded/Flexible, and responsive constraints across small and large screens.",
+    "Keep button/card border radius crisp (4-6px) per DESIGN.md; avoid generic pill cards unless explicitly part of brand identity."
+  ],
+  "testingGuidelines": {
+    "frameworks": ["flutter_test", "integration_test"],
+    "commands": ["flutter analyze", "flutter test"],
+    "rules": [
+      "Write unit tests for repositories, state controllers/blocs, and parsers including timeout and malformed JSON cases.",
+      "Write widget tests verifying form validation, loading/empty/error states, and button interactions.",
+      "Run dart format --output=none --set-exit-if-changed . and flutter analyze with zero warnings before release."
+    ]
+  },
+  "safeCheckCommands": [
+    { "id": "flutter-analyze", "cmd": "flutter analyze", "category": "code-quality" },
+    { "id": "flutter-test", "cmd": "flutter test", "category": "testing" }
+  ]
+}

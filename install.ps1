@@ -24,9 +24,17 @@ try {
         $sourceDir = (Get-ChildItem -Path $tempExtract -Directory | Select-Object -First 1).FullName
     }
 
-    # Salin berkas utama
-    Copy-Item -Force "$sourceDir\DESIGN.md" "$target\"
-    Copy-Item -Force "$sourceDir\AGENTS.md" "$target\"
+    # Salin berkas utama (non-destruktif terhadap DESIGN.md dan AGENTS.md existing)
+    if (-not (Test-Path (Join-Path $target "DESIGN.md"))) {
+        Copy-Item -Force "$sourceDir\DESIGN.md" "$target\"
+    } else {
+        Write-Host "[SKIP] DESIGN.md sudah ada dan dipertahankan." -ForegroundColor Yellow
+    }
+    if (-not (Test-Path (Join-Path $target "AGENTS.md"))) {
+        Copy-Item -Force "$sourceDir\AGENTS.md" "$target\"
+    } else {
+        Write-Host "[SKIP] AGENTS.md sudah ada dan dipertahankan (gunakan npx slop-ai-indo untuk merge pointer)." -ForegroundColor Yellow
+    }
     Copy-Item -Force "$sourceDir\slop-ai-indo.md" "$target\"
 
     # Salin folder konfigurasi .agents

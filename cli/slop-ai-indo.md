@@ -32,6 +32,7 @@ Jika tidak ada blok penunjuk slop-ai-indo dan berkas ini sedang dibaca untuk per
    - **10. `slop-ai-indo-docs` (dokumentasi teknis):** pilih ini untuk dokumentasi teknis, PRD, dan spesifikasi arsitektur bebas narasi hampa.
    - **11. `slop-ai-indo-identity` (identitas produk):** pilih ini untuk menjaga karakter produk unik dan mencegah klon buta template populer.
    - **12. `slop-ai-indo-concise` (komunikasi & hemat token):** pilih ini untuk memangkas obrolan basa-basi AI (*Say Less & Answer First* ala Caveman) dan menghemat biaya token tanpa memotong kelengkapan kode.
+   - **13. `slop-ai-indo-audit` (audit proyek & scoring):** pilih ini untuk audit proyek menyeluruh 9 kategori berbasis bukti dan penilaian kesiapan produksi.
 
    Jika pengguna menolak atau mengatakan "inti saja" (*core only*), berhenti di sini dan gunakan berkas ini sendirian sebagai filter. Jangan pasang modul tambahan apa pun.
 3. **Penyelarasan Arah Desain** (hanya jika skill UI dipilih). Periksa keberadaan berkas `DESIGN.md` atau panduan merek/gaya eksplisit. Jika tidak ada, jujurlah bahwa slop-ai-indo adalah **filter, bukan pembuat keindahan**: tanpa arah desain, output cenderung monoton. Sarankan untuk memiliki `DESIGN.md`, lalu tawarkan opsi berikut:
@@ -55,6 +56,7 @@ Jika tidak ada blok penunjuk slop-ai-indo dan berkas ini sedang dibaca untuk per
    - Dokumentasi teknis: `skills/slop-ai-indo-docs/SKILL.md`
    - Identitas produk: `skills/slop-ai-indo-identity/SKILL.md`
    - Komunikasi ringkas & efisiensi token: `skills/slop-ai-indo-concise/SKILL.md`
+   - Audit proyek menyeluruh & scoring: `skills/slop-ai-indo-audit/SKILL.md`
    Sebelum mulai, tanyakan pengguna kapan slop-ai-indo diterapkan: selama pengerjaan, atau setelah selesai.
    Untuk memperbarui slop-ai-indo nanti: unduh ulang `slop-ai-indo.md`, jalankan `npx slop-ai-indo`, atau jalankan `npx skills add ynrlabs/slop-ai-indo`.
    <!-- slop-ai-indo:end -->

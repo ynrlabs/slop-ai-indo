@@ -1,0 +1,144 @@
+{
+  "id": "laravel",
+  "name": "Laravel",
+  "category": "fullstack",
+  "languages": ["php"],
+  "description": "Framework PHP fullstack & API dengan Eloquent ORM, Blade/Inertia, dan ekosistem Artisan.",
+  "hasDatabaseDefault": true,
+  "extraIgnoreDirs": ["storage/framework", "bootstrap/cache"],
+  "detectors": {
+    "files": [
+      { "path": "artisan", "weight": 45 },
+      { "path": "bootstrap/app.php", "weight": 20 },
+      { "path": "config/app.php", "weight": 15 }
+    ],
+    "dirs": [
+      { "path": "app/Http/Controllers", "weight": 15 },
+      { "path": "database/migrations", "weight": 10 },
+      { "path": "routes", "weight": 10 }
+    ],
+    "composerPackages": [
+      { "name": "laravel/framework", "weight": 60, "isVersionSource": true }
+    ]
+  },
+  "recommendedArchitectures": [
+    {
+      "id": "mvc",
+      "scales": ["mvp", "production"],
+      "domains": ["crud", "workflow"],
+      "priority": 1,
+      "label": "MVC + Action/Service Layer",
+      "reason": "Selaras dengan konvensi Laravel (Eloquent, FormRequest, Policy, JsonResource) tanpa over-engineering, tetap menjaga controller ramping.",
+      "tradeoffs": "Mudah dipelajari dan cepat dikembangkan; butuh disiplin agar domain logic tidak menumpuk di Model atau Controller saat modul bertambah.",
+      "folderBlueprint": [
+        "app/Actions/           # Single-responsibility business actions (CreateOrderAction)",
+        "app/Http/Controllers/  # Skinny controllers (delegate to Actions, return Resources/Views)",
+        "app/Http/Requests/     # Dedicated FormRequest validation & authorization",
+        "app/Http/Resources/    # Explicit API response DTOs (no raw Eloquent JSON)",
+        "app/Models/            # Eloquent models with explicit $fillable & relationships",
+        "app/Policies/          # Fine-grained authorization policies",
+        "app/Services/          # External integrations & reusable domain services",
+        "database/migrations/   # Versioned schema with foreignId()->constrained() & indexes"
+      ],
+      "dependencyRules": [
+        "Controllers only call FormRequests, Policies, Actions/Services, and Resources; never write complex business logic or raw multi-table queries directly in controllers.",
+        "Actions own database transactions (DB::transaction) for multi-step mutations.",
+        "Models must declare explicit $fillable; protected $guarded = [] is forbidden."
+      ],
+      "antiPatterns": [
+        "Fat controllers (>100 lines) with inline validation and raw SQL",
+        "Returning raw Eloquent models directly in JSON responses",
+        "N+1 lazy loading inside Blade loops or Resource collections"
+      ]
+    },
+    {
+      "id": "modular-monolith",
+      "scales": ["production", "enterprise"],
+      "domains": ["workflow", "multi-domain"],
+      "priority": 2,
+      "label": "Modular Monolith",
+      "reason": "Memisahkan domain bisnis besar (Billing, Inventory, Auth) ke modul independen dalam satu deployment Laravel yang sederhana.",
+      "tradeoffs": "Struktur lebih rapi untuk tim menengah-besar; memerlukan ServiceProvider registrasi rute/migrasi per modul dan batas kontrak antar modul.",
+      "folderBlueprint": [
+        "app/Modules/<Domain>/Actions/",
+        "app/Modules/<Domain>/Http/Controllers/",
+        "app/Modules/<Domain>/Http/Requests/",
+        "app/Modules/<Domain>/Http/Resources/",
+        "app/Modules/<Domain>/Models/",
+        "app/Modules/<Domain>/Routes/",
+        "app/Modules/<Domain>/Providers/",
+        "app/Shared/            # Cross-cutting contracts, DTOs, and value objects"
+      ],
+      "dependencyRules": [
+        "Modules communicate via public Action/Contract interfaces or Domain Events, never by directly mutating another module's Eloquent models.",
+        "Shared utilities stay strictly domain-agnostic inside app/Shared."
+      ],
+      "antiPatterns": [
+        "Cross-module direct table joins breaking bounded module ownership",
+        "God Shared module containing domain-specific business logic"
+      ]
+    },
+    {
+      "id": "ddd",
+      "scales": ["enterprise"],
+      "domains": ["multi-domain", "workflow"],
+      "priority": 3,
+      "label": "Domain-Driven Design (DDD)",
+      "reason": "Cocok untuk sistem enterprise dengan aturan bisnis rumit, bounded context ketat, dan masa pakai jangka panjang.",
+      "tradeoffs": "Keamanan domain tinggi dan sangat teruji; overhead boilerplate signifikan jika dipakai untuk CRUD sederhana.",
+      "folderBlueprint": [
+        "src/Domain/<Context>/Entities/",
+        "src/Domain/<Context>/ValueObjects/",
+        "src/Domain/<Context>/Contracts/",
+        "src/Application/<Context>/UseCases/",
+        "src/Infrastructure/Persistence/Eloquent/",
+        "app/Http/Controllers/  # Thin delivery layer invoking Application UseCases"
+      ],
+      "dependencyRules": [
+        "src/Domain must remain pure PHP without Illuminate/Eloquent dependencies.",
+        "src/Application orchestrates Domain entities via Repository interfaces implemented in Infrastructure."
+      ],
+      "antiPatterns": [
+        "Anemic domain models that duplicate Eloquent attributes without behavior",
+        "Leaking Eloquent Builder or Request objects into Domain layer"
+      ]
+    }
+  ],
+  "notRecommendedArchitectures": [
+    { "id": "hmvc", "reason": "Laravel menggunakan ServiceProvider dan Modular Monolith, bukan HMVC berbasis pemanggilan controller-ke-controller." }
+  ],
+  "defaultSkills": [
+    "slop-ai-indo",
+    "slop-ai-indo-backend",
+    "slop-ai-indo-security",
+    "slop-ai-indo-test",
+    "slop-ai-indo-code",
+    "slop-ai-indo-ui",
+    "slop-ai-indo-docs",
+    "slop-ai-indo-concise"
+  ],
+  "recommendedDesignPresets": ["saas-n8n", "sap", "ecommerce", "rekrutmencpns", "default"],
+  "developmentRules": [
+    "Use PHP 8+ native parameter and return types; forbid boilerplate PHPDoc repeating method names or native types.",
+    "Always declare explicit $fillable on Eloquent models; never use protected $guarded = [].",
+    "Validate every request via dedicated FormRequest classes and pass only $request->validated().",
+    "Keep controllers skinny: extract multi-step business logic into Action or Service classes.",
+    "Wrap multi-table writes in DB::transaction() and always eager load relationships (with()) to avoid N+1 queries.",
+    "Always wrap API responses in JsonResource or explicit DTOs; never return raw Eloquent models.",
+    "Use Clean RESTful URLs with route model binding or slugs (/articles/{article:slug}); never route via ?id=123.",
+    "Declare explicit foreignId()->constrained() and ->index() on filtered/sorted columns in migrations."
+  ],
+  "testingGuidelines": {
+    "frameworks": ["Pest", "PHPUnit"],
+    "commands": ["php artisan test", "./vendor/bin/pest"],
+    "rules": [
+      "Use RefreshDatabase or DatabaseTransactions per test to prevent cross-test state pollution.",
+      "Cover happy path, validation failure (422), authorization denial (401/403), and edge boundaries for every endpoint.",
+      "Fake external HTTP calls with Http::fake() and time with Carbon::setTestNow(); never hit live third-party services."
+    ]
+  },
+  "safeCheckCommands": [
+    { "id": "composer-validate", "cmd": "composer validate --no-check-publish", "category": "maintainability" },
+    { "id": "laravel-test", "cmd": "php artisan test", "category": "testing" }
+  ]
+}

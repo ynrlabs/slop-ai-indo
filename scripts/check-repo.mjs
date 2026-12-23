@@ -253,6 +253,56 @@ function contrastTwins() {
   return bad
 }
 
+/** Knowledge registry files must be valid JSON and satisfy core invariants. */
+function knowledgeRegistry() {
+  const bad = []
+  const knowledgeRoot = path.join(root, 'knowledge')
+  if (!fs.existsSync(knowledgeRoot)) return ['knowledge/ directory is missing']
+
+  const checkDirJson = (subDir, expectedIds) => {
+    const dir = path.join(knowledgeRoot, subDir)
+    if (!fs.existsSync(dir)) {
+      bad.push(`knowledge/${subDir} is missing`)
+      return
+    }
+    const found = new Set()
+    for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json'))) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'))
+        if (parsed.id) found.add(parsed.id)
+      } catch (err) {
+        bad.push(`knowledge/${subDir}/${file} is not valid JSON: ${err.message}`)
+      }
+    }
+    for (const id of expectedIds) {
+      if (!found.has(id)) bad.push(`knowledge/${subDir} is missing required entry '${id}'`)
+    }
+  }
+
+  checkDirJson('stacks', ['laravel', 'flutter', 'nextjs', 'react', 'codeigniter', 'nodejs', 'php-native', 'custom'])
+  checkDirJson('architectures', ['clean-architecture', 'mvc', 'hmvc', 'ddd', 'feature-first', 'modular-monolith', 'hexagonal'])
+
+  try {
+    const prdSchema = JSON.parse(read('knowledge/prd/schema.json'))
+    if (!Array.isArray(prdSchema.requiredSections) || prdSchema.requiredSections.length < 13) {
+      bad.push('knowledge/prd/schema.json must define at least 13 required sections')
+    }
+  } catch (err) {
+    bad.push(`knowledge/prd/schema.json invalid: ${err.message}`)
+  }
+
+  try {
+    const rubric = JSON.parse(read('knowledge/audit/rubric.json'))
+    const weightSum = (rubric.categories || []).reduce((acc, c) => acc + Number(c.weight || 0), 0)
+    if ((rubric.categories || []).length < 9) bad.push('knowledge/audit/rubric.json must define at least 9 categories')
+    if (weightSum !== 100) bad.push(`knowledge/audit/rubric.json category weights sum to ${weightSum}, expected 100`)
+  } catch (err) {
+    bad.push(`knowledge/audit/rubric.json invalid: ${err.message}`)
+  }
+
+  return bad
+}
+
 const CHECKS = [
   // Manifests first: the later checks read them as data.
   ['every manifest is valid JSON', manifests],
@@ -266,6 +316,7 @@ const CHECKS = [
   ['every manifest path resolves', manifestPaths],
   ['every doc link resolves', docLinks],
   ['both contrast implementations use the same formula', contrastTwins],
+  ['knowledge registry schemas and invariants are valid', knowledgeRegistry],
 ]
 
 let failed = 0

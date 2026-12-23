@@ -1,0 +1,20 @@
+{
+  "id": "hmvc",
+  "name": "HMVC (Hierarchical MVC)",
+  "summary": "Mengelompokkan aplikasi MVC ke dalam modul-modul hierarkis mandiri yang masing-masing memiliki Routes, Controller, Service, Model, dan View sendiri.",
+  "bestFor": [
+    "Aplikasi CodeIgniter skala menengah-besar (ERP, SIMRS, sistem instansi) dengan banyak modul fungsional terpisah",
+    "Tim paralel yang mengerjakan modul berbeda dalam satu repositori"
+  ],
+  "avoidWhen": [
+    "Aplikasi kecil dengan sedikit fitur",
+    "Framework berbasis komponen UI (React, Next.js, Flutter) atau Laravel modern yang lebih cocok memakai Modular Monolith"
+  ],
+  "corePrinciples": [
+    "Setiap modul memiliki namespace, routing, controller, service, dan model terisolasi.",
+    "Komunikasi lintas modul wajib lewat Service publik modul, bukan memanggil controller modul lain secara langsung.",
+    "Utilitas bersama ditempatkan di app/Common atau app/Shared."
+  ],
+  "layerDiagram": "Router -> Module A (Controller -> Service -> Model/View) | Module B (via Module A Service Contract) -> Common/Shared",
+  "migrationTips": "Pindahkan modul baru ke app/Modules/<NamaModul> secara bertahap sambil mempertahankan modul lama di app/ hingga siap dimigrasikan."
+}

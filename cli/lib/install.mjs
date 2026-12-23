@@ -290,6 +290,8 @@ export function installSkills({ skills, targets, overwrite = false }) {
 
 const POINTER_START = '<!-- antislop:start -->'
 const POINTER_END = '<!-- antislop:end -->'
+const LEGACY_POINTER_START = '<!-- slop-ai-indo:start -->'
+const LEGACY_POINTER_END = '<!-- slop-ai-indo:end -->'
 
 const SKILL_LINES = {
   [CORE]: 'Penyaring inti, selalu aktif: `slop-ai-indo`',
@@ -299,6 +301,7 @@ const SKILL_LINES = {
   'slop-ai-indo-layoutmobile': 'Mobile & responsif: `slop-ai-indo-layoutmobile`',
   'slop-ai-indo-code': 'Komentar kode bersih: `slop-ai-indo-code`',
   'slop-ai-indo-security': 'Audit keamanan & kerentanan: `slop-ai-indo-security`',
+  'slop-ai-indo-audit': 'Audit proyek menyeluruh & scoring 9 kategori: `slop-ai-indo-audit`',
   'slop-ai-indo-docs': 'Dokumentasi teknis: `slop-ai-indo-docs`',
   'slop-ai-indo-identity': 'Identitas brand & karakter visual: `slop-ai-indo-identity`',
   'slop-ai-indo-backend': 'Backend, API, & sanitasi query: `slop-ai-indo-backend`',
@@ -310,10 +313,30 @@ export const SKILL_NAMES = Object.keys(SKILL_LINES)
 
 // Menyebutkan nama-nama skill daripada mengimpor core: impor '@' akan memuat seluruh 46 KB
 // ke setiap sesi, termasuk sesi yang tidak menyentuh antarmuka pengguna.
-function pointerBlock(skills) {
-  return [
+function pointerBlock(skills, projectContext = null) {
+  const lines = [
     POINTER_START,
     '## slop-ai-indo',
+  ]
+
+  if (projectContext && projectContext.stackName) {
+    lines.push(
+      `Konteks proyek ini tersimpan di \`.slop/project.json\` (${projectContext.stackName} | Arsitektur: ${projectContext.architectureName || 'Custom'} | Skala: ${projectContext.scale || 'production'}).`,
+      'Baca panduan spesifik proyek sesuai tugas (lazy-load, hemat token):',
+      '- Aturan pengembangan stack: `.slop/rules/development.md`',
+      '- Panduan arsitektur & batas layer: `.slop/rules/architecture.md`',
+      '- Panduan pengujian otomatis: `.slop/rules/testing.md`',
+    )
+    if (projectContext.prdPath) {
+      lines.push(`- Product Requirements Document (PRD): \`${projectContext.prdPath}\``)
+    }
+    if (projectContext.auditReportPath) {
+      lines.push(`- Laporan audit proyek terakhir: \`${projectContext.auditReportPath}\``)
+    }
+    lines.push('')
+  }
+
+  lines.push(
     'Untuk pekerjaan UI, copy, aksesibilitas, layout mobile, komentar kode, backend, keamanan, atau testing, muat skill slop-ai-indo yang relevan:',
     ...skills.filter((s) => SKILL_LINES[s]).map((s) => `- ${SKILL_LINES[s]}`),
     'Sebelum mulai, tanyakan ke pengguna kapan slop-ai-indo diterapkan: selama pengerjaan atau setelah selesai.',
@@ -324,7 +347,9 @@ function pointerBlock(skills) {
     '2. Peta Direktori Instan: Baca file `PROJECT_MAP.json` di root project untuk mengetahui seluruh struktur dan lokasi file secara instan.',
     '3. Refresh Peta: Jika struktur file berubah, jalankan `npx slop-ai-indo map`.',
     POINTER_END,
-  ]
+  )
+
+  return lines
 }
 
 // Penanda di dalam code fence adalah contoh milik pengguna, bukan blok kita. Panjang pembatas code fence
@@ -357,8 +382,8 @@ function scanMarkers(lines) {
   lines.forEach((line, i) => {
     if (fenced[i]) return
     const t = line.trim()
-    if (t === POINTER_START) starts.push(i)
-    else if (t === POINTER_END) ends.push(i)
+    if (t === POINTER_START || t === LEGACY_POINTER_START) starts.push(i)
+    else if (t === POINTER_END || t === LEGACY_POINTER_END) ends.push(i)
   })
   return { starts, ends }
 }
@@ -397,7 +422,7 @@ function writeBlock(entry, block) {
   fs.writeFileSync(entry, body + eol)
 }
 
-export function updatePointers({ targets, skills, designPreset = 'saas-n8n', overwriteDesign = true } = {}) {
+export function updatePointers({ targets, skills, designPreset = 'saas-n8n', overwriteDesign = true, projectContext = null } = {}) {
   const entries = new Set()
   for (const t of targets) {
     if (fs.existsSync(path.join(t.path, CORE))) for (const a of t.agents) entries.add(a.entry)
@@ -416,14 +441,23 @@ export function updatePointers({ targets, skills, designPreset = 'saas-n8n', ove
 
   const destDesign = path.join(process.cwd(), 'DESIGN.md')
   if (sourceDesign && (overwriteDesign || !fs.existsSync(destDesign))) {
-    fs.copyFileSync(sourceDesign, destDesign)
+    if (projectContext && projectContext.projectName) {
+      const presetBody = fs.readFileSync(sourceDesign, 'utf8')
+      const header = [
+        `<!-- slop-project: ${projectContext.projectName} | stack: ${projectContext.stackName || 'Custom'} | arch: ${projectContext.architectureName || 'Custom'} | preset: ${designPreset} -->`,
+        '',
+      ].join('\n')
+      fs.writeFileSync(destDesign, header + presetBody, 'utf8')
+    } else {
+      fs.copyFileSync(sourceDesign, destDesign)
+    }
   }
   const bundledSlop = path.join(__dirname, '..', 'slop-ai-indo.md')
   if (fs.existsSync(bundledSlop)) {
     fs.copyFileSync(bundledSlop, path.join(process.cwd(), 'slop-ai-indo.md'))
   }
 
-  const block = pointerBlock(skills)
+  const block = pointerBlock(skills, projectContext)
   const written = []
   for (const name of entries) {
     const entry = path.join(process.cwd(), name)
@@ -466,8 +500,21 @@ export function updateAll({ locations = ['project', 'global'] } = {}) {
   }
 
   // Satu blok per berkas entri pointer, sehingga gabungan skill dari seluruh folder proyek dijadikan satu daftar.
+  const manifestData = readJSON(path.join(process.cwd(), '.slop', 'project.json'))
+  const projectContext = manifestData?.stack?.name
+    ? {
+        projectName: manifestData.project?.name,
+        stackId: manifestData.stack?.id,
+        stackName: manifestData.stack?.name,
+        architectureId: manifestData.architecture?.id,
+        architectureName: manifestData.architecture?.name,
+        scale: manifestData.project?.scale,
+        prdPath: manifestData.artifacts?.prd || null,
+        auditReportPath: manifestData.artifacts?.auditReport || null,
+      }
+    : null
   const pointers = projectTargets.length > 0
-    ? updatePointers({ targets: projectTargets, skills: [...projectSkills], overwriteDesign: false })
+    ? updatePointers({ targets: projectTargets, skills: [...projectSkills], overwriteDesign: false, projectContext })
     : []
   if (projectTargets.length > 0) {
     try {

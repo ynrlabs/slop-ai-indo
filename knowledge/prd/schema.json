@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "requiredSections": [
+    { "id": "project-overview", "number": 1, "title": "Project Overview", "pattern": "^##\\s+(?:\\d+\\.\\s+)?Project\\s+Overview\\b" },
+    { "id": "goals-objectives", "number": 2, "title": "Goals & Objectives", "pattern": "^##\\s+(?:\\d+\\.\\s+)?Goals\\s*(?:&|and)\\s*Objectives\\b" },
+    { "id": "target-users", "number": 3, "title": "Target Users", "pattern": "^##\\s+(?:\\d+\\.\\s+)?Target\\s+Users\\b" },
+    { "id": "roles-permissions", "number": 4, "title": "User Roles & Permissions", "pattern": "^##\\s+(?:\\d+\\.\\s+)?User\\s+Roles\\s*(?:&|and)\\s*Permissions\\b" },
+    { "id": "functional-requirements", "number": 5, "title": "Functional Requirements", "pattern": "^##\\s+(?:\\d+\\.\\s+)?Functional\\s+Requirements\\b" },
+    { "id": "non-functional-requirements", "number": 6, "title": "Non-Functional Requirements", "pattern": "^##\\s+(?:\\d+\\.\\s+)?Non-Functional\\s+Requirements\\b" },
+    { "id": "system-architecture", "number": 7, "title": "System Architecture", "pattern": "^##\\s+(?:\\d+\\.\\s+)?System\\s+Architecture\\b" },
+    { "id": "database-design", "number": 8, "title": "Database Design", "pattern": "^##\\s+(?:\\d+\\.\\s+)?Database\\s+Design\\b" },
+    { "id": "api-specifications", "number": 9, "title": "API Specifications", "pattern": "^##\\s+(?:\\d+\\.\\s+)?API\\s+Specifications\\b" },
+    { "id": "security-requirements", "number": 10, "title": "Security Requirements", "pattern": "^##\\s+(?:\\d+\\.\\s+)?Security\\s+Requirements\\b" },
+    { "id": "testing-strategy", "number": 11, "title": "Testing Strategy", "pattern": "^##\\s+(?:\\d+\\.\\s+)?Testing\\s+Strategy\\b" },
+    { "id": "development-roadmap", "number": 12, "title": "Development Roadmap", "pattern": "^##\\s+(?:\\d+\\.\\s+)?Development\\s+Roadmap\\b" },
+    { "id": "acceptance-criteria", "number": 13, "title": "Acceptance Criteria", "pattern": "^##\\s+(?:\\d+\\.\\s+)?Acceptance\\s+Criteria\\b" }
+  ],
+  "scales": {
+    "mvp": {
+      "label": "MVP / Small",
+      "focus": "Lingkup inti minimal yang fungsional, aman, dan dapat divalidasi cepat."
+    },
+    "production": {
+      "label": "Production / Medium",
+      "focus": "Kesiapan produksi penuh: RBAC, skema DB terindeks, kontrak API konsisten, pengujian lintas lapisan."
+    },
+    "enterprise": {
+      "label": "Enterprise / Complex",
+      "focus": "Skala tinggi: isolasi multi-tenant/compliance, audit trail, observability, threat model, dan migration rollback plan."
+    }
+  }
+}

@@ -87,13 +87,19 @@ Dokumen ini menjelaskan rancangan arsitektural sistem **Slop AI Indo**, alur int
 
 ---
 
-## 3. Komponen Utilitas & Skrip Pembantu
+## 3. Komponen Utilitas & Toolkit Engine
 
-1. **CLI Installer (`cli/`)**:
-   - Mendeteksi 11 IDE dan agen coding yang terpasang di komputer pengguna.
-   - Menulis file rujukan dan menyalin modul skill tanpa menyentuh kode aplikasi utama.
-2. **WCAG Contrast Checker (`skills/slop-ai-indo-human/contrast-check.py`)**:
-   - Menghitung rasio luminansi relatif antara warna teks (foreground) dan warna latar (background).
-   - Menjamin nilai kontras minimal 4.5:1 untuk teks biasa dan 3:1 untuk elemen UI grafis / teks tebal.
-3. **Contrast MCP Server (`contrast-mcp.py`)**:
-   - Antarmuka Model Context Protocol (MCP) untuk IDE yang mendukung pemanggilan tool kontras secara langsung.
+1. **CLI Router & Commands (`cli/index.mjs`, `cli/commands/`)**:
+   - Subcommand modular: `init`, `detect`, `arch`, `prd`, `config`, `audit`, `lint`, `map`, `hook`, `mcp`, `--update`.
+   - Mendeteksi 13 agen coding serta membedakan mode Full Project Engineering Setup dan Quick Install.
+2. **Knowledge Registry (`knowledge/`)**:
+   - Data deklaratif JSON untuk 8 stack (`laravel`, `flutter`, `nextjs`, `react`, `codeigniter`, `nodejs`, `php-native`, `custom`), 7 arsitektur (`clean-architecture`, `mvc`, `hmvc`, `ddd`, `feature-first`, `modular-monolith`, `hexagonal`), skema 13 bagian PRD, serta rubrik & skema JSON audit 9 kategori.
+   - Disinkronkan ke `cli/knowledge/` oleh `cli/scripts/sync-skills.mjs` untuk distribusi paket NPM.
+3. **Project Engineering Engines (`cli/lib/`)**:
+   - `detector.mjs` & `manifest.mjs`: deteksi proyek & manajemen `.slop/project.json`.
+   - `architecture.mjs`: mesin rekomendasi arsitektur berbasis skor kriteria & generator `.slop/rules/architecture.md`.
+   - `prd-generator.mjs`: generator PRD 3 skala (`mvp`, `production`, `enterprise`) dan validator anti-slop.
+   - `config-generator.mjs`: komposisi konfigurasi AI spesifik proyek (`.slop/rules/*`, pointer `AGENTS.md`, `DESIGN.md`, `PROJECT_MAP.json`).
+   - `audit/`: engine audit read-only 9 kategori berbobot (`engine.mjs`, `scoring.mjs`, `reporter.mjs`, dan 9 analyzer modular) dengan anti-inflation gate & laporan `PROJECT_AUDIT_REPORT.md` + `.slop/audit-latest.json`.
+4. **WCAG Contrast Checker & MCP Server (`skills/slop-ai-indo-human/contrast-check.py`, `cli/bin/slop-mcp.mjs`)**:
+   - Menghitung rasio luminansi relatif WCAG AA dan mengekspos 8 tool MCP via stdio JSON-RPC.

@@ -1,0 +1,21 @@
+{
+  "id": "clean-architecture",
+  "name": "Clean Architecture",
+  "summary": "Memisahkan business rules murni (Domain & Use Cases) dari detail framework, UI, dan database melalui dependency inversion.",
+  "bestFor": [
+    "Aplikasi jangka panjang dengan domain logic kompleks",
+    "Sistem yang harus mudah diuji tanpa menyalakan UI/database nyata",
+    "Aplikasi mobile/enterprise dengan sinkronisasi offline atau banyak sumber data"
+  ],
+  "avoidWhen": [
+    "Prototype cepat atau aplikasi CRUD sederhana dengan tenggat sangat pendek",
+    "Tim kecil tanpa disiplin menjaga batas abstraksi (rawan pass-through boilerplate)"
+  ],
+  "corePrinciples": [
+    "Dependency Rule: lapisan luar bergantung ke dalam, domain tidak pernah mengimpor framework atau ORM.",
+    "Use Cases / Interactors merepresentasikan aksi bisnis secara eksplisit.",
+    "Repository & Gateway interfaces didefinisikan di Domain dan diimplementasikan di Data/Infrastructure."
+  ],
+  "layerDiagram": "Presentation/Delivery -> Application (UseCases) -> Domain (Entities & Contracts) <- Infrastructure/Data (DB, API, Storage)",
+  "migrationTips": "Pada proyek existing, ekstrak satu fitur paling kritis terlebih dahulu menjadi Domain contract + Data implementation tanpa menulis ulang seluruh aplikasi sekaligus."
+}

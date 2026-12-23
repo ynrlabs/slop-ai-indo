@@ -1,0 +1,19 @@
+{
+  "id": "hexagonal",
+  "name": "Hexagonal Architecture (Ports & Adapters)",
+  "summary": "Memisahkan logika inti aplikasi di dalam heksagon dari seluruh sistem eksternal melalui kontrak Ports dan implementasi Adapters yang dapat ditukar.",
+  "bestFor": [
+    "Layanan backend Node.js/PHP/Custom dengan banyak integrasi eksternal (payment gateway, webhook, queue, multi-DB)",
+    "Sistem yang menuntut uji integrasi cepat memakai in-memory adapter"
+  ],
+  "avoidWhen": [
+    "Aplikasi CRUD sederhana berbasis satu framework ORM tanpa integrasi eksternal signifikan"
+  ],
+  "corePrinciples": [
+    "Inbound Ports mendefinisikan apa yang dapat dilakukan aplikasi (dipanggil oleh HTTP, CLI, atau Worker adapter).",
+    "Outbound Ports mendefinisikan apa yang dibutuhkan aplikasi dari luar (diimplementasikan oleh DB, HTTP client, Mailer adapter).",
+    "Composition Root merakit semua adapter ke core pada saat startup aplikasi."
+  ],
+  "layerDiagram": "Inbound Adapters (HTTP/CLI) -> Inbound Ports -> Application Core -> Outbound Ports <- Outbound Adapters (DB/API/Queue)",
+  "migrationTips": "Mulai dengan membungkus integrasi eksternal paling kritis (mis. payment atau storage) di balik Outbound Port interface sebelum memisahkan seluruh persistence."
+}

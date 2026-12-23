@@ -23,7 +23,6 @@ export const DEFAULT_IGNORE_DIRS = [
   '.pytest_cache',
   '.mypy_cache',
   'target',
-  'bin',
   'obj',
   '.idea',
   '.vscode',
@@ -46,10 +45,14 @@ export const DEFAULT_IGNORE_EXTS = [
   'Thumbs.db',
 ]
 
-/**
- * Memindai direktori secara rekursif tanpa dependensi eksternal,
- * mengabaikan folder dependensi berat, dan menghasilkan daftar berkas relatif.
- */
+function isDotNetBuildBin(parentDir, entries) {
+  return entries.some(
+    (e) =>
+      (e.isDirectory() && e.name === 'obj') ||
+      (e.isFile() && /\.(?:csproj|fsproj|vbproj|sln)$/i.test(e.name)),
+  )
+}
+
 export function scanProjectFiles(dir, baseDir = dir, ignoreDirs = DEFAULT_IGNORE_DIRS) {
   const results = []
   let dirCount = 0
@@ -62,11 +65,14 @@ export function scanProjectFiles(dir, baseDir = dir, ignoreDirs = DEFAULT_IGNORE
       return
     }
 
+    const skipDotNetBin = isDotNetBuildBin(currentDir, entries)
+
     for (const entry of entries) {
       const fullPath = path.join(currentDir, entry.name)
 
       if (entry.isDirectory()) {
         if (ignoreDirs.includes(entry.name)) continue
+        if (entry.name === 'bin' && skipDotNetBin) continue
         dirCount++
         scan(fullPath)
       } else if (entry.isFile()) {
@@ -85,12 +91,13 @@ export function scanProjectFiles(dir, baseDir = dir, ignoreDirs = DEFAULT_IGNORE
   return { files: results, dirCount }
 }
 
-/**
- * Menghasilkan berkas PROJECT_MAP.json di root direktori proyek.
- */
-export function generateProjectMap(rootDir = process.cwd(), filename = 'PROJECT_MAP.json') {
+export function generateProjectMap(rootDir = process.cwd(), filename = 'PROJECT_MAP.json', options = {}) {
   const resolvedRoot = path.resolve(rootDir)
-  const { files, dirCount } = scanProjectFiles(resolvedRoot, resolvedRoot)
+  const extraIgnores = Array.isArray(options.extraIgnoreDirs) ? options.extraIgnoreDirs : []
+  const ignoreDirs = extraIgnores.length > 0
+    ? [...new Set([...DEFAULT_IGNORE_DIRS, ...extraIgnores])]
+    : DEFAULT_IGNORE_DIRS
+  const { files, dirCount } = scanProjectFiles(resolvedRoot, resolvedRoot, ignoreDirs)
   const mapData = {
     generated_at: new Date().toISOString(),
     project_name: path.basename(resolvedRoot),
@@ -98,6 +105,8 @@ export function generateProjectMap(rootDir = process.cwd(), filename = 'PROJECT_
       total_files: files.length,
       total_directories: dirCount,
     },
+    ...(options.projectProfile ? { project_profile: options.projectProfile } : {}),
+    ...(options.keyDirs ? { key_dirs: options.keyDirs } : {}),
     files,
   }
 

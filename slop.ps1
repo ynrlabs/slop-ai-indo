@@ -1,6 +1,7 @@
 param (
     [Parameter(Mandatory=$false)]
-    [string]$TargetFolder = "."
+    [string]$TargetFolder = ".",
+    [switch]$Force
 )
 
 if ($TargetFolder -eq ".") {
@@ -16,8 +17,18 @@ $source = $PSScriptRoot
 
 Write-Host "Memasang Slop AI Indo + DESIGN.md (Human-Crafted Standard) ke: $TargetFolder" -ForegroundColor Cyan
 
-Copy-Item -Force "$source\DESIGN.md" "$TargetFolder\"
-Copy-Item -Force "$source\AGENTS.md" "$TargetFolder\"
+if ($Force -or -not (Test-Path (Join-Path $TargetFolder "DESIGN.md"))) {
+    Copy-Item -Force "$source\DESIGN.md" "$TargetFolder\"
+} else {
+    Write-Host "[SKIP] DESIGN.md sudah ada dan dipertahankan (gunakan -Force untuk menimpa)." -ForegroundColor Yellow
+}
+
+if ($Force -or -not (Test-Path (Join-Path $TargetFolder "AGENTS.md"))) {
+    Copy-Item -Force "$source\AGENTS.md" "$TargetFolder\"
+} else {
+    Write-Host "[SKIP] AGENTS.md sudah ada dan dipertahankan (gunakan npx slop-ai-indo untuk merge aman atau -Force)." -ForegroundColor Yellow
+}
+
 Copy-Item -Force "$source\slop-ai-indo.md" "$TargetFolder\"
 
 $targetAgents = Join-Path $TargetFolder ".agents"

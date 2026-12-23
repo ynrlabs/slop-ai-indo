@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Slop AI Indo Project Audit Report",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "generatedAt",
+    "project",
+    "summary",
+    "categories",
+    "findings",
+    "unverified",
+    "roadmap"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "generatedAt": { "type": "string" },
+    "project": {
+      "type": "object",
+      "required": ["name", "rootDir", "stack", "mode"],
+      "properties": {
+        "name": { "type": "string" },
+        "rootDir": { "type": "string" },
+        "stack": { "type": "string" },
+        "architecture": { "type": ["string", "null"] },
+        "mode": { "type": "string", "enum": ["new", "existing"] }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["overallScore", "grade", "verdict", "counts", "verificationCoverage"],
+      "properties": {
+        "overallScore": { "type": "number", "minimum": 0, "maximum": 100 },
+        "grade": { "type": "string" },
+        "verdict": { "type": "string" },
+        "verificationCoverage": { "type": "number", "minimum": 0, "maximum": 100 },
+        "capsApplied": { "type": "array", "items": { "type": "string" } },
+        "counts": {
+          "type": "object",
+          "required": ["P0", "P1", "P2", "P3", "totalFindings", "unverified"],
+          "properties": {
+            "P0": { "type": "integer" },
+            "P1": { "type": "integer" },
+            "P2": { "type": "integer" },
+            "P3": { "type": "integer" },
+            "totalFindings": { "type": "integer" },
+            "unverified": { "type": "integer" }
+          }
+        }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "weight", "effectiveWeight", "applicable", "score", "status", "checks", "findingsCount"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "weight": { "type": "number" },
+          "effectiveWeight": { "type": "number" },
+          "applicable": { "type": "boolean" },
+          "score": { "type": ["number", "null"] },
+          "status": { "type": "string", "enum": ["PASS", "WARNING", "FAIL", "PARTIAL", "NOT VERIFIED", "N/A"] },
+          "checks": { "type": "array" },
+          "findingsCount": { "type": "integer" }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "category", "priority", "status", "title", "evidence", "recommendation"],
+        "properties": {
+          "id": { "type": "string" },
+          "category": { "type": "string" },
+          "priority": { "type": "string", "enum": ["P0", "P1", "P2", "P3"] },
+          "status": { "type": "string", "enum": ["FAIL", "WARNING"] },
+          "title": { "type": "string" },
+          "file": { "type": ["string", "null"] },
+          "line": { "type": ["integer", "null"] },
+          "evidence": { "type": "string" },
+          "impact": { "type": "string" },
+          "recommendation": { "type": "string" }
+        }
+      }
+    },
+    "unverified": { "type": "array" },
+    "roadmap": { "type": "object" }
+  }
+}

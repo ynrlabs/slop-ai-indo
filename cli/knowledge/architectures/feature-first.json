@@ -1,0 +1,19 @@
+{
+  "id": "feature-first",
+  "name": "Feature-First",
+  "summary": "Mengelompokkan seluruh kode berdasarkan fitur bisnis (UI, state, API/data, schema) sehingga perubahan fitur terlokalisasi di satu folder.",
+  "bestFor": [
+    "Aplikasi Flutter, React SPA, dan Next.js App Router dari skala MVP hingga Production",
+    "Tim produk yang sering menambah, mengubah, atau menghapus fitur secara iteratif"
+  ],
+  "avoidWhen": [
+    "Backend enterprise murni yang lebih membutuhkan batas Bounded Context ketat (gunakan Modular Monolith atau Hexagonal)"
+  ],
+  "corePrinciples": [
+    "Colocation: komponen, state, query/data, dan validasi satu fitur hidup dalam satu folder fitur.",
+    "Isolasi antar fitur: fitur tidak boleh saling mengimpor file internal; komponen lintas fitur diletakkan di core/ atau shared/.",
+    "Thin entry shell: app/ atau main.dart hanya menyusun routing dan komposisi fitur."
+  ],
+  "layerDiagram": "App Shell / Router -> features/<name>/{presentation, state, data} -> core / shared UI & utilities",
+  "migrationTips": "Biarkan fitur lama berjalan di tempatnya; buat seluruh fitur baru di features/<nama>/ dan pindahkan fitur lama hanya saat disentuh."
+}

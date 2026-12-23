@@ -1,0 +1,134 @@
+{
+  "id": "nodejs",
+  "name": "Node.js",
+  "category": "backend",
+  "languages": ["typescript", "javascript"],
+  "description": "Backend API, worker, atau CLI berbasis Node.js (Express, Fastify, NestJS, Hono, atau vanilla Node).",
+  "hasDatabaseDefault": true,
+  "extraIgnoreDirs": ["dist", "build", "coverage"],
+  "detectors": {
+    "files": [
+      { "path": "package.json", "weight": 35 }
+    ],
+    "dirs": [
+      { "path": "src", "weight": 10 }
+    ],
+    "npmPackages": [
+      { "name": "express", "weight": 45, "isVersionSource": true },
+      { "name": "fastify", "weight": 45, "isVersionSource": true },
+      { "name": "@nestjs/core", "weight": 50, "isVersionSource": true },
+      { "name": "hono", "weight": 45, "isVersionSource": true },
+      { "name": "koa", "weight": 45, "isVersionSource": true }
+    ],
+    "excludeIfNpmPackages": ["next", "react"]
+  },
+  "recommendedArchitectures": [
+    {
+      "id": "modular-monolith",
+      "scales": ["production", "enterprise"],
+      "domains": ["workflow", "multi-domain", "crud"],
+      "priority": 1,
+      "label": "Modular Monolith (Module/Feature-Based)",
+      "reason": "Mengisolasi setiap domain API (routes, validation, service, repository) dalam satu unit yang mudah dirawat dan siap diekstrak bila skala meningkat.",
+      "tradeoffs": "Keseimbangan terbaik antara kecepatan development dan batas tanggung jawab; perlu disiplin agar tidak impor langsung ke repository modul lain.",
+      "folderBlueprint": [
+        "src/app.ts                  # HTTP server setup, middleware, error handler",
+        "src/config/                 # Validated environment config (Zod)",
+        "src/modules/<module>/routes.ts      # HTTP route bindings",
+        "src/modules/<module>/schema.ts      # Request/response Zod schemas",
+        "src/modules/<module>/service.ts     # Business logic & transactions",
+        "src/modules/<module>/repository.ts  # Parameterized DB access (Prisma/Drizzle/SQL)",
+        "src/shared/                 # Logger, auth middleware, typed error classes"
+      ],
+      "dependencyRules": [
+        "Routes only validate input, invoke service methods, and map responses.",
+        "Services contain business logic and coordinate repositories; never pass raw req/res objects into services.",
+        "Cross-module calls go through exported service interfaces."
+      ],
+      "antiPatterns": [
+        "Fat Express route handlers combining validation, DB queries, and external HTTP calls",
+        "Swallowing async errors or returning HTTP 200 for error responses",
+        "Unvalidated process.env reads scattered across modules"
+      ]
+    },
+    {
+      "id": "hexagonal",
+      "scales": ["production", "enterprise"],
+      "domains": ["multi-domain", "workflow", "realtime"],
+      "priority": 2,
+      "label": "Hexagonal Architecture (Ports & Adapters)",
+      "reason": "Memisahkan domain core dari database, message broker, dan HTTP framework sehingga integrasi eksternal mudah di-mock dan diganti.",
+      "tradeoffs": "Sangat tangguh untuk layanan dengan banyak integrasi eksternal (payment, webhook, queue); menambah jumlah interface adapter.",
+      "folderBlueprint": [
+        "src/core/domain/            # Entities, value objects, domain errors",
+        "src/core/ports/             # Inbound use-case ports & outbound repository/gateway ports",
+        "src/core/usecases/          # Pure application orchestration",
+        "src/adapters/inbound/http/  # Express/Fastify controllers & DTO validation",
+        "src/adapters/outbound/db/   # Prisma/Drizzle/Postgres port implementations",
+        "src/adapters/outbound/ext/  # Third-party API adapters"
+      ],
+      "dependencyRules": [
+        "src/core never imports from src/adapters or web/ORM libraries.",
+        "Dependency injection wires adapters to core ports at composition root (src/main.ts)."
+      ],
+      "antiPatterns": [
+        "Leaking ORM models or Express Request types into src/core/ports"
+      ]
+    },
+    {
+      "id": "mvc",
+      "scales": ["mvp"],
+      "domains": ["crud"],
+      "priority": 3,
+      "label": "Layered MVC / Service",
+      "reason": "Cepat disiapkan untuk API MVP atau microservice kecil (<10 endpoint) dengan struktur yang familiar.",
+      "tradeoffs": "Minim boilerplate di awal; segera migrasi ke Modular Monolith saat domain bertambah >5 resource.",
+      "folderBlueprint": [
+        "src/routes/",
+        "src/controllers/",
+        "src/services/",
+        "src/models/",
+        "src/middlewares/",
+        "src/validators/"
+      ],
+      "dependencyRules": [
+        "Validate inputs in middleware/validators before controllers.",
+        "Keep database logic in models/repositories and business logic in services."
+      ],
+      "antiPatterns": [
+        "Putting SQL queries or external API calls directly inside routes"
+      ]
+    }
+  ],
+  "notRecommendedArchitectures": [
+    { "id": "hmvc", "reason": "HMVC adalah konvensi PHP legacy dan tidak umum di ekosistem Node.js." }
+  ],
+  "defaultSkills": [
+    "slop-ai-indo",
+    "slop-ai-indo-backend",
+    "slop-ai-indo-security",
+    "slop-ai-indo-test",
+    "slop-ai-indo-code",
+    "slop-ai-indo-docs",
+    "slop-ai-indo-concise"
+  ],
+  "recommendedDesignPresets": ["dokumentasi-api", "dark-saas-vercel", "saas-n8n", "default"],
+  "developmentRules": [
+    "Validate all environment variables at startup and validate every request payload with Zod/Valibot/Joi.",
+    "Never swallow errors in empty catch blocks; centralize HTTP error handling without leaking stack traces in production.",
+    "Use parameterized queries or ORM builders (Prisma/Drizzle/Knex); never interpolate user input into SQL.",
+    "Enforce explicit pagination limits on collection endpoints and wrap multi-step writes in DB transactions.",
+    "Use structured JSON logging (pino/winston) and redact tokens, passwords, and PII."
+  ],
+  "testingGuidelines": {
+    "frameworks": ["node:test", "Vitest", "Jest", "Supertest"],
+    "commands": ["npm test"],
+    "rules": [
+      "Write unit tests for services/usecases and integration tests for HTTP routes with isolated test DB.",
+      "Assert exact status codes, error schemas, auth failures (401/403), and boundary inputs."
+    ]
+  },
+  "safeCheckCommands": [
+    { "id": "npm-test", "cmd": "npm test", "category": "testing" }
+  ]
+}

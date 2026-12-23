@@ -1,0 +1,19 @@
+{
+  "id": "ddd",
+  "name": "DDD (Domain-Driven Design)",
+  "summary": "Memodelkan perangkat lunak berdasarkan Bounded Context, Ubiquitous Language, Aggregate, Value Object, dan Domain Events untuk domain bisnis yang kompleks.",
+  "bestFor": [
+    "Sistem enterprise kompleks (keuangan, logistik, akuntansi, multi-tenant) dengan aturan bisnis berlapis",
+    "Proyek jangka panjang dengan kolaborasi intensif antara engineer dan domain expert"
+  ],
+  "avoidWhen": [
+    "Aplikasi CRUD standar, landing page, atau MVP tahap awal yang kebutuhannya masih sering berubah"
+  ],
+  "corePrinciples": [
+    "Bounded Context memisahkan model antar domain (mis. Customer di Billing berbeda dari User di Auth).",
+    "Invariant bisnis ditegakkan di dalam Aggregate dan Value Object, bukan tersebar di controller.",
+    "Domain Events menjembatani komunikasi longgar antar context."
+  ],
+  "layerDiagram": "Delivery (HTTP/CLI) -> Application (Commands/Queries) -> Domain (Aggregates, ValueObjects, Events) <- Infrastructure (Repositories, Bus)",
+  "migrationTips": "Terapkan Strategic DDD (batas konteks dan modul) terlebih dahulu sebelum menerapkan Tactical DDD penuh hanya pada core domain tersulit."
+}

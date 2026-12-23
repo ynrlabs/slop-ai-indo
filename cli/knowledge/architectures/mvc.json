@@ -1,0 +1,19 @@
+{
+  "id": "mvc",
+  "name": "MVC (Model-View-Controller + Service/Action)",
+  "summary": "Pemisahan transport HTTP (Controller), presentasi (View/Resource), dan data (Model) yang diperkuat Action/Service Layer agar tetap bersih.",
+  "bestFor": [
+    "Aplikasi web Laravel, CodeIgniter, PHP Native, dan REST API skala MVP hingga Production",
+    "Tim yang ingin mengikuti konvensi bawaan framework dengan kurva belajar minimal"
+  ],
+  "avoidWhen": [
+    "Aplikasi enterprise multi-domain besar di mana folder tunggal Controllers/ dan Models/ menumpuk ratusan file"
+  ],
+  "corePrinciples": [
+    "Skinny Controller: validasi dipisah ke Request/Validator, business logic dipisah ke Action/Service.",
+    "Model fokus pada representasi data, relasi, dan proteksi mass assignment ($fillable / $allowedFields).",
+    "View/Resource hanya merender data tervalidasi tanpa query database langsung."
+  ],
+  "layerDiagram": "Route -> Request/Validator -> Controller -> Action/Service -> Model/Repository -> View/JsonResource",
+  "migrationTips": "Jika controller sudah gemuk (>100 baris), mulai ekstrak operasi tulis baru ke folder Actions/ atau Services/ secara bertahap per fitur."
+}

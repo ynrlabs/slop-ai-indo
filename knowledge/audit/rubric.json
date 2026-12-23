@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "categories": [
+    { "id": "security", "name": "Security", "weight": 18, "description": "Secrets, injection, auth/authorization, mass assignment, XSS, storage, and secure configuration." },
+    { "id": "code-quality", "name": "Code Quality", "weight": 14, "description": "Deterministic anti-slop lint compliance, error handling hygiene, placeholder absence, and code cleanliness." },
+    { "id": "architecture", "name": "Architecture & Design", "weight": 13, "description": "Structure alignment, separation of concerns, controller slimness, and layer boundary compliance." },
+    { "id": "testing", "name": "Testing & Reliability", "weight": 12, "description": "Automated test presence, test-to-source ratio, anti-slop test integrity, and live test verification." },
+    { "id": "database", "name": "Database Design", "weight": 11, "description": "Migrations, foreign keys, indexing, transactional integrity, and bounded queries." },
+    { "id": "performance", "name": "Performance", "weight": 10, "description": "N+1 query avoidance, bounded collections, resource disposal, asset sizing, and render efficiency." },
+    { "id": "maintainability", "name": "Maintainability", "weight": 8, "description": "File size discipline, nesting depth, dependency lockfile hygiene, and gitignore safety." },
+    { "id": "best-practices", "name": "Best Practices", "weight": 8, "description": "Stack conventions, Clean RESTful URLs, UI states, accessibility, and environment templates." },
+    { "id": "documentation", "name": "Documentation", "weight": 6, "description": "README quality, PRD/architecture guidelines, script accuracy, and anti-hype honesty." }
+  ],
+  "penalties": {
+    "P0": 35,
+    "P1": 14,
+    "P2": 6,
+    "P3": 2
+  },
+  "caps": {
+    "categoryWithP0": 45,
+    "categoryWithHighUnverified": 70,
+    "unverifiedRatioThreshold": 0.4,
+    "overallWithP0": 59,
+    "categoryUnverifiedOnly": 50
+  },
+  "gradingBands": [
+    { "min": 90, "max": 100, "label": "Production Ready" },
+    { "min": 75, "max": 89, "label": "Ready with Minor Fixes" },
+    { "min": 50, "max": 74, "label": "Needs Improvement" },
+    { "min": 0, "max": 49, "label": "Not Ready for Release" }
+  ],
+  "verdicts": {
+    "approved": "APPROVED FOR PRODUCTION",
+    "conditional": "APPROVED WITH CONDITIONS",
+    "needsImprovement": "NEEDS IMPROVEMENT",
+    "rejected": "NOT APPROVED FOR PRODUCTION"
+  }
+}

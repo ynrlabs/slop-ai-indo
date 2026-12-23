@@ -9,8 +9,16 @@ if not exist "%TARGET%" (
 )
 
 echo Memasang Slop AI Indo + DESIGN.md (Human-Crafted Standard) ke: %TARGET%
-copy /Y "%~dp0DESIGN.md" "%TARGET%\" >nul
-copy /Y "%~dp0AGENTS.md" "%TARGET%\" >nul
+if not exist "%TARGET%\DESIGN.md" (
+    copy /Y "%~dp0DESIGN.md" "%TARGET%\" >nul
+) else (
+    echo [SKIP] DESIGN.md sudah ada di target dan dipertahankan.
+)
+if not exist "%TARGET%\AGENTS.md" (
+    copy /Y "%~dp0AGENTS.md" "%TARGET%\" >nul
+) else (
+    echo [SKIP] AGENTS.md sudah ada di target dan dipertahankan. Gunakan `npx slop-ai-indo` untuk merge aman.
+)
 copy /Y "%~dp0slop-ai-indo.md" "%TARGET%\" >nul
 
 if not exist "%TARGET%\.agents" mkdir "%TARGET%\.agents"

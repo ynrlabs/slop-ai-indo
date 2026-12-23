@@ -1,0 +1,109 @@
+{
+  "id": "php-native",
+  "name": "PHP Native",
+  "category": "fullstack",
+  "languages": ["php"],
+  "description": "Aplikasi web atau API PHP murni tanpa framework fullstack, mengutamakan keamanan PDO, front controller, dan Clean URLs.",
+  "hasDatabaseDefault": true,
+  "extraIgnoreDirs": ["vendor"],
+  "detectors": {
+    "files": [
+      { "path": "index.php", "weight": 35 },
+      { "path": "public/index.php", "weight": 35 },
+      { "path": "composer.json", "weight": 15 }
+    ],
+    "dirs": [
+      { "path": "src", "weight": 10 },
+      { "path": "public", "weight": 10 }
+    ],
+    "excludeIfFiles": ["artisan", "spark", "application/config/config.php"],
+    "excludeIfComposerPackages": ["laravel/framework", "codeigniter4/framework", "codeigniter/framework"]
+  },
+  "recommendedArchitectures": [
+    {
+      "id": "mvc",
+      "scales": ["mvp", "production"],
+      "domains": ["crud", "workflow"],
+      "priority": 1,
+      "label": "Lightweight MVC (Front Controller + Clean URLs)",
+      "reason": "Menghilangkan kode spageti prosedural PHP dengan satu entry point public/index.php, routing bersih, PDO prepared statements, dan pemisahan View.",
+      "tradeoffs": "Nol ketergantungan framework berat dan mudah dideploy di shared hosting/VPS; fitur seperti CSRF, router, dan auth harus dirawat disiplin di Core/.",
+      "folderBlueprint": [
+        "public/index.php        # Single front controller + .htaccess / nginx rewrite",
+        "src/Core/               # Router, Request, Response, Database (PDO), CSRF, Session",
+        "src/Controllers/        # Thin HTTP controllers",
+        "src/Services/           # Business rules & transaction management",
+        "src/Repositories/       # PDO prepared statement queries only",
+        "src/Views/              # Presentation templates with htmlspecialchars() escaping",
+        "config/                 # Environment loader (.env outside public/)",
+        "database/migrations/    # Versioned SQL schema scripts"
+      ],
+      "dependencyRules": [
+        "Only public/ is exposed as web root; config/, src/, and .env stay outside public/.",
+        "All SQL queries live in src/Repositories/ using PDO prepared statements with emulated prepares disabled.",
+        "Views never instantiate PDO or execute queries."
+      ],
+      "antiPatterns": [
+        "Procedural scripts exposed directly as /article.php?id=123 mixing HTML and SQL",
+        "Using mysqli/PDO string concatenation for SQL queries",
+        "Exposing .env or database credentials inside public web root"
+      ]
+    },
+    {
+      "id": "hexagonal",
+      "scales": ["production", "enterprise"],
+      "domains": ["multi-domain", "workflow"],
+      "priority": 2,
+      "label": "Lightweight Hexagonal / Clean PHP",
+      "reason": "Cocok untuk aplikasi PHP Native modern (PHP 8.2+ dengan Composer PSR-4) yang ingin memisahkan domain murni dari transport HTTP dan PDO.",
+      "tradeoffs": "Sangat mudah diuji via PHPUnit tanpa webserver; membutuhkan Composer PSR-4 autoloading.",
+      "folderBlueprint": [
+        "public/index.php",
+        "src/Domain/             # Pure PHP 8+ entities, value objects, interfaces",
+        "src/Application/        # Use cases & DTOs",
+        "src/Infrastructure/Pdo/ # PDO repository adapters",
+        "src/Infrastructure/Http/# Router, controllers, middleware"
+      ],
+      "dependencyRules": [
+        "src/Domain must not access $_GET, $_POST, $_SESSION, or PDO directly.",
+        "Input validation happens at Infrastructure/Http boundary before calling Application."
+      ],
+      "antiPatterns": [
+        "Accessing PHP superglobals ($_POST, $_REQUEST) inside domain/service classes"
+      ]
+    }
+  ],
+  "notRecommendedArchitectures": [
+    { "id": "ddd", "reason": "Full DDD tanpa ekosistem ORM/DI matang cenderung menghasilkan boilerplate berlebihan pada PHP Native." }
+  ],
+  "defaultSkills": [
+    "slop-ai-indo",
+    "slop-ai-indo-backend",
+    "slop-ai-indo-security",
+    "slop-ai-indo-test",
+    "slop-ai-indo-code",
+    "slop-ai-indo-ui",
+    "slop-ai-indo-concise"
+  ],
+  "recommendedDesignPresets": ["saas-n8n", "sap", "ecommerce", "default"],
+  "developmentRules": [
+    "Use declare(strict_types=1); and PHP 8+ native types across all classes.",
+    "Always use PDO with prepared statements (ATTR_EMULATE_PREPARES => false, ERRMODE_EXCEPTION); forbid SQL string concatenation.",
+    "Route all requests through public/index.php with Clean RESTful URLs; forbid routing via ?page= or ?id=.",
+    "Escape all HTML output with htmlspecialchars($val, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') and enforce CSRF tokens on state-changing forms.",
+    "Hash passwords with password_hash(..., PASSWORD_DEFAULT) and verify with password_verify(); configure HttpOnly, Secure, SameSite session cookies.",
+    "Keep .env, config, and src/ strictly outside public/ document root."
+  ],
+  "testingGuidelines": {
+    "frameworks": ["PHPUnit"],
+    "commands": ["./vendor/bin/phpunit"],
+    "rules": [
+      "Test Services and Repositories against an isolated SQLite/MySQL test database.",
+      "Add regression tests for authentication, CSRF verification, and input validation boundaries."
+    ]
+  },
+  "safeCheckCommands": [
+    { "id": "php-lint", "cmd": "php -v", "category": "code-quality" },
+    { "id": "phpunit", "cmd": "./vendor/bin/phpunit", "category": "testing" }
+  ]
+}

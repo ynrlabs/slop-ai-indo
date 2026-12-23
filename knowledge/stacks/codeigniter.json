@@ -1,0 +1,113 @@
+{
+  "id": "codeigniter",
+  "name": "CodeIgniter",
+  "category": "fullstack",
+  "languages": ["php"],
+  "description": "Framework PHP ringan untuk web dan REST API (CodeIgniter 4 / legacy CI3).",
+  "hasDatabaseDefault": true,
+  "extraIgnoreDirs": ["writable/cache", "writable/logs", "writable/session", "writable/debugbar"],
+  "detectors": {
+    "files": [
+      { "path": "spark", "weight": 50 },
+      { "path": "app/Config/App.php", "weight": 25 },
+      { "path": "application/config/config.php", "weight": 35 }
+    ],
+    "dirs": [
+      { "path": "writable", "weight": 15 },
+      { "path": "app/Controllers", "weight": 15 },
+      { "path": "application/controllers", "weight": 15 }
+    ],
+    "composerPackages": [
+      { "name": "codeigniter4/framework", "weight": 60, "isVersionSource": true },
+      { "name": "codeigniter/framework", "weight": 55, "isVersionSource": true }
+    ]
+  },
+  "recommendedArchitectures": [
+    {
+      "id": "mvc",
+      "scales": ["mvp", "production"],
+      "domains": ["crud", "workflow"],
+      "priority": 1,
+      "label": "MVC + Service/Repository Layer",
+      "reason": "Mengikuti struktur inti CodeIgniter dengan penambahan Service Layer agar controller tetap tipis dan bisnis logic dapat diuji.",
+      "tradeoffs": "Ringan dan kompatibel penuh dengan Spark/CI4 CLI; modul besar tetap perlu pemisahan folder layanan yang jelas.",
+      "folderBlueprint": [
+        "app/Controllers/       # Thin HTTP controllers & API ResourceControllers",
+        "app/Services/          # Business logic & transaction boundaries",
+        "app/Repositories/      # Query encapsulation (optional for complex queries)",
+        "app/Models/            # CI Models with explicit $allowedFields & validationRules",
+        "app/Entities/          # Typed domain entities",
+        "app/Filters/           # Auth, RBAC, CSRF, and rate-limit filters",
+        "app/Database/Migrations/ # Schema migrations with foreign keys & indexes",
+        "app/Views/             # Clean escaped views (esc())"
+      ],
+      "dependencyRules": [
+        "Controllers delegate to Services and never execute raw SQL or complex loops directly.",
+        "Models must define explicit $allowedFields (never bypass $protectFields = false).",
+        "Views must escape every dynamic output with esc()."
+      ],
+      "antiPatterns": [
+        "Setting $protectFields = false on Models (mass assignment vulnerability)",
+        "Concatenating variables inside $db->query() instead of query bindings",
+        "Putting database queries inside View files"
+      ]
+    },
+    {
+      "id": "hmvc",
+      "scales": ["production", "enterprise"],
+      "domains": ["multi-domain", "workflow"],
+      "priority": 2,
+      "label": "HMVC (Hierarchical MVC / Namespace Modules)",
+      "reason": "Cocok untuk sistem ERP, SIMRS, atau portal instansi berbasis CodeIgniter yang terdiri dari banyak modul terpisah.",
+      "tradeoffs": "Isolasi modul jelas via PSR-4 namespace di CI4; hindari ketergantungan siklis antar modul.",
+      "folderBlueprint": [
+        "app/Modules/<Module>/Config/Routes.php",
+        "app/Modules/<Module>/Controllers/",
+        "app/Modules/<Module>/Services/",
+        "app/Modules/<Module>/Models/",
+        "app/Modules/<Module>/Views/",
+        "app/Common/            # Shared base controllers, filters, helpers"
+      ],
+      "dependencyRules": [
+        "Cross-module calls must go through exposed Module Services, never directly invoking another module's Controller or Model.",
+        "Register module namespaces cleanly in app/Config/Autoload.php."
+      ],
+      "antiPatterns": [
+        "Calling another module's controller directly via HTTP/sub-request chaining",
+        "Duplicating database tables or models across modules"
+      ]
+    }
+  ],
+  "notRecommendedArchitectures": [
+    { "id": "ddd", "reason": "Full DDD membawa kompleksitas yang jarang sepadan dengan profil ringan CodeIgniter." }
+  ],
+  "defaultSkills": [
+    "slop-ai-indo",
+    "slop-ai-indo-backend",
+    "slop-ai-indo-security",
+    "slop-ai-indo-test",
+    "slop-ai-indo-code",
+    "slop-ai-indo-ui",
+    "slop-ai-indo-concise"
+  ],
+  "recommendedDesignPresets": ["sap", "saas-n8n", "rekrutmencpns", "default"],
+  "developmentRules": [
+    "Keep $protectFields = true and declare explicit $allowedFields in every CI Model.",
+    "Always use Query Builder or parameterized bindings ($db->query($sql, [$param])); never concatenate request values into SQL.",
+    "Enable CSRF protection globally and validate every payload using CI Validation rules.",
+    "Escape all template outputs with esc($value) to prevent XSS.",
+    "Extract multi-step operations into app/Services/ wrapped in $db->transStart() / $db->transComplete()."
+  ],
+  "testingGuidelines": {
+    "frameworks": ["PHPUnit", "CI4 TestCase"],
+    "commands": ["./vendor/bin/phpunit"],
+    "rules": [
+      "Use DatabaseTestTrait with dedicated testing database group.",
+      "Test filters (auth/role checks), validation failures, and service transactions."
+    ]
+  },
+  "safeCheckCommands": [
+    { "id": "composer-validate", "cmd": "composer validate --no-check-publish", "category": "maintainability" },
+    { "id": "phpunit", "cmd": "./vendor/bin/phpunit", "category": "testing" }
+  ]
+}

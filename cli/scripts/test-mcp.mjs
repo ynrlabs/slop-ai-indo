@@ -1,4 +1,5 @@
-import { computeContrast, validateDeliveryGate, handleToolCall } from '../bin/slop-mcp.mjs'
+import { computeContrast, validateDeliveryGate, handleToolCall, SERVER_VERSION } from '../bin/slop-mcp.mjs'
+import { VERSION } from '../lib/install.mjs'
 
 let passed = 0
 let failed = 0
@@ -12,6 +13,9 @@ function assert(condition, message) {
     failed++
   }
 }
+
+// 0. Version sync check
+assert(SERVER_VERSION === VERSION, `SERVER_VERSION (${SERVER_VERSION}) cocok dengan package version (${VERSION})`)
 
 // 1. Pengujian kalkulasi kontras warna
 const c1 = computeContrast('#0f172a', '#ffffff')
@@ -54,6 +58,21 @@ assert(parsedDgInvalid.valid === false && parsedDgInvalid.missing.length === 4, 
 const ruleRes = handleToolCall('get_rule', { ruleId: 'R-09' })
 const parsedRule = JSON.parse(ruleRes.content[0].text)
 assert(parsedRule.length > 0 && parsedRule[0].id === 'R-09', 'Aturan R-09 berhasil diambil dengan akurat')
+
+// 6. Pengujian tool detect_project
+const detRes = handleToolCall('detect_project', { targetPath: '.' })
+const parsedDet = JSON.parse(detRes.content[0].text)
+assert(parsedDet.primaryStack && typeof parsedDet.projectName === 'string', 'Tool detect_project mengembalikan profil proyek valid')
+
+// 7. Pengujian tool recommend_architecture
+const archRes = handleToolCall('recommend_architecture', { stackId: 'laravel', scale: 'production', domain: 'workflow' })
+const parsedArch = JSON.parse(archRes.content[0].text)
+assert(parsedArch.primary && parsedArch.recommendations.length >= 2, 'Tool recommend_architecture mengembalikan rekomendasi arsitektur')
+
+// 8. Pengujian tool run_project_audit
+const auditRes = handleToolCall('run_project_audit', { targetPath: '.' })
+const parsedAudit = JSON.parse(auditRes.content[0].text)
+assert(parsedAudit.categories.length === 9 && typeof parsedAudit.summary.overallScore === 'number', 'Tool run_project_audit mengembalikan laporan 9 kategori dan skor objektif')
 
 console.log(`\nHasil Pengujian Tool MCP: ${passed} lolos, ${failed} gagal.`)
 if (failed > 0) process.exit(1)

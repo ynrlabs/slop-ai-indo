@@ -31,7 +31,9 @@
   },
   "files": [
     "bin/",
+    "commands/",
     "index.mjs",
+    "knowledge/",
     "lib/",
     "skills/",
     "presets/",
@@ -42,14 +44,19 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node scripts/smoke-test.mjs && node scripts/test-linter.mjs && node scripts/test-mcp.mjs && node scripts/test-hook.mjs",
+    "test": "node scripts/smoke-test.mjs && node scripts/test-linter.mjs && node scripts/test-mcp.mjs && node scripts/test-hook.mjs && node scripts/test-detector.mjs && node scripts/test-architecture.mjs && node scripts/test-prd.mjs && node scripts/test-config-gen.mjs && node scripts/test-audit.mjs",
     "sync-version": "node scripts/sync-version.mjs",
     "sync-skills": "node scripts/sync-skills.mjs",
     "version": "npm run sync-version",
     "prepublishOnly": "npm run sync-version && npm run sync-skills",
     "test:linter": "node scripts/test-linter.mjs",
     "test:mcp": "node scripts/test-mcp.mjs",
-    "test:hook": "node scripts/test-hook.mjs"
+    "test:hook": "node scripts/test-hook.mjs",
+    "test:detector": "node scripts/test-detector.mjs",
+    "test:arch": "node scripts/test-architecture.mjs",
+    "test:prd": "node scripts/test-prd.mjs",
+    "test:config": "node scripts/test-config-gen.mjs",
+    "test:audit": "node scripts/test-audit.mjs"
   },
   "dependencies": {
     "@clack/prompts": "^1.7.0",
